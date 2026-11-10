@@ -1,0 +1,4 @@
+- [ ] Add secure administrator access for the owner's verified email.
+- [ ] Connect product photos and prices to the public catalog.
+- [ ] Add profile name/photo and store logo editing.
+- [ ] Verify authenticated saving, public readback and access restrictions.

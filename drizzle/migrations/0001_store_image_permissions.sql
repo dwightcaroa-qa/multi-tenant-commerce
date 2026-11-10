@@ -1,0 +1,6 @@
+CREATE POLICY store_image_read ON storage.objects FOR SELECT TO anon,authenticated USING (bucket_id='store-images');
+CREATE POLICY store_image_insert ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id='store-images' AND public.has_role(auth.uid(),'admin'));
+CREATE POLICY store_image_update ON storage.objects FOR UPDATE TO authenticated USING (bucket_id='store-images' AND public.has_role(auth.uid(),'admin')) WITH CHECK (bucket_id='store-images' AND public.has_role(auth.uid(),'admin'));
+CREATE POLICY own_photo_read ON storage.objects FOR SELECT TO authenticated USING (bucket_id='profile-photos' AND (storage.foldername(name))[1]=auth.uid()::text);
+CREATE POLICY own_photo_insert ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id='profile-photos' AND (storage.foldername(name))[1]=auth.uid()::text);
+CREATE POLICY own_photo_update ON storage.objects FOR UPDATE TO authenticated USING (bucket_id='profile-photos' AND (storage.foldername(name))[1]=auth.uid()::text) WITH CHECK (bucket_id='profile-photos' AND (storage.foldername(name))[1]=auth.uid()::text);
