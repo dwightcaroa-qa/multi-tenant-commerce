@@ -23,7 +23,7 @@ export const getCatalog = createServerFn({ method: 'GET' }).handler(async () => 
   const paths = [...(catalog.data ?? []).map(p => p.image), settings.data?.logo_url].filter((p): p is string => Boolean(p) && !p?.startsWith('/'));
   const { data: signed, error } = paths.length ? await client.storage.from('store-images').createSignedUrls(paths, 3600) : { data: [], error: null };
   if (error) throw new Error('No se pudieron cargar las fotos.');
-  const images = new Map((signed ?? []).map(s => [s.path, s.signedUrl.replace(url, import.meta.env.VITE_SUPABASE_URL)]));
+  const images = new Map((signed ?? []).flatMap(s => s.signedUrl ? [[s.path, s.signedUrl.replace(url, import.meta.env['VITE_SUPABASE_URL'])] as const] : []));
   return {
     products: (catalog.data ?? []).map(p => ({ ...p, image: images.get(p.image) ?? p.image })),
     logo: images.get(settings.data?.logo_url ?? '') ?? null,
