@@ -1,4 +1,5 @@
-- [ ] Add secure administrator access for the owner's verified email.
-- [ ] Connect product photos and prices to the public catalog.
-- [ ] Add profile name/photo and store logo editing.
-- [ ] Verify authenticated saving, public readback and access restrictions.
+- [x] Add secure administrator access for the owner's verified email.
+- [x] Connect product photos and prices to the public catalog.
+- [x] Add profile name/photo and store logo editing.
+- [ ] Verify authenticated saving and public readback — blocked until the owner creates and confirms their account.
+- [ ] Direct purchases to the owner's WhatsApp with product details and photo links — awaiting destination phone number.

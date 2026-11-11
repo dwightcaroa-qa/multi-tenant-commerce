@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.handle_store_user() FROM PUBLIC, anon, authenticated;
