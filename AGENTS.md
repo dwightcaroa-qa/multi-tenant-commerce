@@ -33,3 +33,4 @@ use the editor.
 - Public catalog reads use a publishable server client and merge persisted overrides with bundled sample products, retaining sample photos without seeding generated asset URLs.
 - Store and profile images use private Storage buckets with read policies and expiring URLs; workspace restrictions forbid public buckets.
 - Keep a single identity subscription in the shared provider and protected pages under the authenticated layout to prevent stale account controls and signed-out data exposure.
+- Serialize the per-request Query cache in router dehydration and restore it during hydration so SSR catalog reads are reused in the browser.
