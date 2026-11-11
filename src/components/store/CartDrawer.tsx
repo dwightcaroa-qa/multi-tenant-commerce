@@ -1,12 +1,19 @@
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { toast } from "sonner";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useCart, cartCount, cartTotal } from "@/stores/cart";
 import { formatCLP } from "@/lib/products";
+import { whatsappOrder } from '@/lib/whatsapp';
+import { catalogQuery } from '@/lib/store.queries';
+import { mergeCatalog } from '@/lib/catalog';
+import { useQuery } from '@tanstack/react-query';
+import type { Product } from '@/lib/products';
 
 export function CartDrawer() {
-  const { lines, open, setOpen, setQty, clear } = useCart();
+  const { lines: storedLines, open, setOpen, setQty } = useCart();
+  const { data } = useQuery(catalogQuery);
+  const catalog = mergeCatalog((data?.products ?? []) as Product[]);
+  const lines = storedLines.map(line => ({ ...line, product: catalog.find(p => p.id === line.product.id) ?? line.product }));
   const count = cartCount(lines);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -45,8 +52,8 @@ export function CartDrawer() {
             </div>
             <div className="space-y-3 border-t border-border p-4">
               <div className="flex justify-between text-lg"><span>Subtotal</span><span className="font-bold">{formatCLP(cartTotal(lines))}</span></div>
-              <Button size="lg" className="w-full uppercase tracking-wider" onClick={() => { toast.success("¡Pedido recibido! Te contactaremos para coordinar el pago."); clear(); setOpen(false); }}>
-                Finalizar compra
+              <Button size="lg" className="w-full uppercase tracking-wider" onClick={() => { window.open(whatsappOrder(lines, window.location.origin), '_blank', 'noopener,noreferrer'); }}>
+                Comprar por WhatsApp
               </Button>
             </div>
           </>

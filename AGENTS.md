@@ -34,3 +34,4 @@ use the editor.
 - Store and profile images use private Storage buckets with read policies and expiring URLs; workspace restrictions forbid public buckets.
 - Keep a single identity subscription in the shared provider and protected pages under the authenticated layout to prevent stale account controls and signed-out data exposure.
 - Serialize the per-request Query cache in router dehydration and restore it during hydration so SSR catalog reads are reused in the browser.
+- WhatsApp checkout uses click-to-chat links with permanent product pages, not expiring image URLs or automatic messages; keep the cart until the sale is confirmed outside the app.
