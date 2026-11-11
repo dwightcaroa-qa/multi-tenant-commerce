@@ -5,6 +5,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { AccountLink } from '@/components/store/AccountLink';
 import { catalogQuery } from '@/lib/store.queries';
 import { mergeCatalog } from '@/lib/catalog';
+import { whatsappOrder } from '@/lib/whatsapp';
 import { Button } from "@/components/ui/button";
 import { CartDrawer } from "@/components/store/CartDrawer";
 import { categories, formatCLP, type Category, type Product } from "@/lib/products";
@@ -119,7 +120,8 @@ function Index() {
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <span className="font-semibold">{formatCLP(p.price)}</span>
                 </div>
-                <Button variant="outline" className="mt-3 w-full uppercase tracking-wider hover:bg-foreground hover:text-background" onClick={() => add(p)}>Agregar al carrito</Button>
+                <Button className="mt-3 w-full uppercase tracking-wider" onClick={() => window.open(whatsappOrder([{ product: p, qty: 1 }], window.location.origin), '_blank', 'noopener,noreferrer')}>Comprar</Button>
+                <Button variant="outline" className="mt-2 w-full uppercase tracking-wider hover:bg-foreground hover:text-background" onClick={() => add(p)}>Agregar al carrito</Button>
               </article>
             ))}
           </div>

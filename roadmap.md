@@ -2,4 +2,4 @@
 - [x] Connect product photos and prices to the public catalog.
 - [x] Add profile name/photo and store logo editing.
 - [ ] Verify authenticated saving and public readback — blocked until the owner creates and confirms their account.
-- [ ] Direct purchases to the owner's WhatsApp with product details and photo links — awaiting destination phone number.
+- [x] Direct purchases to the owner's WhatsApp with product details and permanent product/photo links.
