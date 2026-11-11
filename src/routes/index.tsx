@@ -1,13 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { Menu, Search, ShoppingBag, X } from "lucide-react";
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { AccountLink } from '@/components/store/AccountLink';
+import { catalogQuery } from '@/lib/store.queries';
+import { mergeCatalog } from '@/lib/catalog';
 import { Button } from "@/components/ui/button";
 import { CartDrawer } from "@/components/store/CartDrawer";
-import { categories, products, formatCLP, type Category } from "@/lib/products";
+import { categories, formatCLP, type Category, type Product } from "@/lib/products";
 import { useCart, cartCount } from "@/stores/cart";
 import hero from "@/assets/hero.jpg";
 
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(catalogQuery),
   head: () => ({
     meta: [
       { title: "Segundo Paso — Calzado de segunda mano seleccionado" },
@@ -22,6 +27,8 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const { data: catalog } = useSuspenseQuery(catalogQuery);
+  const products = mergeCatalog(catalog.products as Product[]);
   const [cat, setCat] = useState<Category | "todo">("todo");
   const [q, setQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -44,7 +51,7 @@ function Index() {
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
           <button className="lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menú">{menuOpen ? <X /> : <Menu />}</button>
-          <a href="/" className="font-display text-2xl uppercase tracking-tight">Segundo<span className="text-primary">Paso</span></a>
+          <a href="/" className="font-display text-2xl uppercase tracking-tight">{catalog.logo ? <img src={catalog.logo} alt="Segundo Paso" className="h-10 max-w-40 object-contain" /> : <>Segundo<span className="text-primary">Paso</span></>}</a>
           <nav className="hidden gap-6 text-sm lg:flex">
             {navItems.map((c) => (
               <button key={c.id} onClick={() => (c.id === "about" ? document.getElementById("nosotros")?.scrollIntoView({ behavior: "smooth" }) : pick(c.id))}
@@ -53,7 +60,7 @@ function Index() {
           </nav>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" onClick={() => setSearchOpen(!searchOpen)} aria-label="Buscar"><Search className="h-5 w-5" /></Button>
-            <Button variant="ghost" size="icon" aria-label="Cuenta" className="hidden sm:inline-flex"><User className="h-5 w-5" /></Button>
+            <AccountLink />
             <Button variant="ghost" size="icon" className="relative" onClick={() => setOpen(true)} aria-label="Carrito">
               <ShoppingBag className="h-5 w-5" />
               {count > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">{count}</span>}

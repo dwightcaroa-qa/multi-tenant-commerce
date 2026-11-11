@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Store mutations use the browser's RLS-scoped client; administrator grants live in a protected roles table and are assigned only after the configured owner's email is verified, preventing visitor privilege escalation.
+- Public catalog reads use a publishable server client and merge persisted overrides with bundled sample products, retaining sample photos without seeding generated asset URLs.
+- Store and profile images use private Storage buckets with read policies and expiring URLs; workspace restrictions forbid public buckets.
+- Keep a single identity subscription in the shared provider and protected pages under the authenticated layout to prevent stale account controls and signed-out data exposure.
