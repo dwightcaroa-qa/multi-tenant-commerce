@@ -1,0 +1,1 @@
+ALTER TABLE public.product_overrides ADD COLUMN stock integer NOT NULL DEFAULT 1 CHECK (stock >= 0), ADD COLUMN sold integer NOT NULL DEFAULT 0 CHECK (sold >= 0), ADD COLUMN last_sold_at timestamptz;

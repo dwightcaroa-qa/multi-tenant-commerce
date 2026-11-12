@@ -29,6 +29,13 @@
       "when": 1794491296829,
       "tag": "0003_store_design_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794492660369,
+      "tag": "0004_inventory_stock_sold",
+      "breakpoints": true
     }
   ]
 }
