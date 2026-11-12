@@ -21,9 +21,12 @@ export type Database = {
           condition: string
           id: string
           image: string
+          last_sold_at: string | null
           model: string
           price: number
           size: string
+          sold: number
+          stock: number
         }
         Insert: {
           brand: string
@@ -31,9 +34,12 @@ export type Database = {
           condition: string
           id: string
           image?: string
+          last_sold_at?: string | null
           model: string
           price: number
           size: string
+          sold?: number
+          stock?: number
         }
         Update: {
           brand?: string
@@ -41,9 +47,12 @@ export type Database = {
           condition?: string
           id?: string
           image?: string
+          last_sold_at?: string | null
           model?: string
           price?: number
           size?: string
+          sold?: number
+          stock?: number
         }
         Relationships: []
       }

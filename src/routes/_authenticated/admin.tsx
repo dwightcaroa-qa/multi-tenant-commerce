@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
-import { Camera, Plus, Save } from 'lucide-react';
+import { Camera, Plus, Save, PackageCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -61,6 +61,19 @@ function Admin() {
     } catch (error) { toast.error(error instanceof Error ? error.message : 'No se pudo guardar el producto.'); }
     finally { setBusy(false); }
   }
+  async function markSold(p: Product) {
+    const stock = p.stock ?? 1; if (stock < 1) return; setBusy(true);
+    try {
+      const { data: row, error: readError } = await supabase.from('product_overrides').select('image').eq('id', p.id).maybeSingle();
+      if (readError) throw readError;
+      const image = row?.image ?? (p.image.startsWith('http') ? '' : p.image);
+      const parsed = productSchema.parse({ ...p, stock, sold: p.sold ?? 0 });
+      const { error } = await supabase.from('product_overrides').upsert({ ...parsed, image, stock: stock - 1, sold: (p.sold ?? 0) + 1, last_sold_at: new Date().toISOString() });
+      if (error) throw error;
+      await queryClient.invalidateQueries({ queryKey: ['catalog'] }); toast.success('Venta registrada');
+    } catch (error) { toast.error(error instanceof Error ? error.message : 'No se pudo registrar la venta.'); }
+    finally { setBusy(false); }
+  }
   async function logo(file: File | undefined) {
     if (!file) return; setBusy(true);
     try {
@@ -87,12 +100,17 @@ function Admin() {
         <Button disabled={busy} className="md:col-span-2"><Save />{busy ? 'Guardando…' : 'Guardar textos y diseño'}</Button>
       </form>
     </section>
+    <section className="mt-10 border-b border-border pb-10"><h2 className="font-display text-2xl uppercase">Inventario y ventas</h2>
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">{[['Pares disponibles', list.reduce((a, p) => a + (p.stock ?? 1), 0)], ['Pares vendidos', list.reduce((a, p) => a + (p.sold ?? 0), 0)], ['Total vendido', formatCLP(list.reduce((a, p) => a + (p.sold ?? 0) * p.price, 0))]].map(([label, value]) => <div key={label} className="rounded-md border border-border p-4"><p className="text-sm text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-semibold">{value}</p></div>)}</div>
+      <div className="mt-6 overflow-x-auto"><table className="w-full min-w-[560px] text-left text-sm"><thead className="text-muted-foreground"><tr><th className="py-2">Zapato</th><th>Talla</th><th>Stock</th><th>Vendidos</th><th>Última venta</th><th></th></tr></thead><tbody className="divide-y divide-border">{list.map(p => <tr key={p.id}><td className="py-3">{p.brand} {p.model}</td><td>{p.size}</td><td>{(p.stock ?? 1) > 0 ? p.stock ?? 1 : <span className="text-destructive">Agotado</span>}</td><td>{p.sold ?? 0}</td><td>{p.last_sold_at ? new Date(p.last_sold_at).toLocaleDateString('es-CL') : '—'}</td><td className="text-right"><Button size="sm" variant="outline" disabled={busy || (p.stock ?? 1) < 1} onClick={() => void markSold(p)}><PackageCheck />Marcar vendido</Button></td></tr>)}</tbody></table></div>
+    </section>
     <section className="mt-10"><div className="flex flex-wrap items-center justify-between gap-4"><h2 className="font-display text-2xl uppercase">Productos</h2><Button onClick={() => { setPhoto(null); setEditing({ id: crypto.randomUUID(), brand: '', model: '', size: '', condition: 'Excelente estado', price: 0, image: '', category: 'zapatillas' }); }}><Plus />Nuevo producto</Button></div>
-      <div className="mt-6 divide-y divide-border">{list.map(p => <article key={p.id} className="flex items-center gap-4 py-5"><img src={p.image} alt={`${p.brand} ${p.model}`} className="h-20 w-20 shrink-0 rounded-md object-cover" /><div className="min-w-0 flex-1"><p className="text-sm text-muted-foreground">{p.brand} · Talla {p.size}</p><h3 className="break-words font-semibold">{p.model}</h3><p>{formatCLP(p.price)}</p></div><Button variant="outline" onClick={() => { setPhoto(null); setEditing(p); }}>Editar</Button></article>)}</div>
+      <div className="mt-6 divide-y divide-border">{list.map(p => <article key={p.id} className="flex items-center gap-4 py-5"><img src={p.image} alt={`${p.brand} ${p.model}`} className="h-20 w-20 shrink-0 rounded-md object-cover" /><div className="min-w-0 flex-1"><p className="text-sm text-muted-foreground">{p.brand} · Talla {p.size}</p><h3 className="break-words font-semibold">{p.model}</h3><p>{formatCLP(p.price)}{(p.stock ?? 1) < 1 && ' · Agotado (oculto en la tienda)'}</p></div><Button variant="outline" onClick={() => { setPhoto(null); setEditing(p); }}>Editar</Button></article>)}</div>
     </section>
     <Dialog open={Boolean(editing)} onOpenChange={open => { if (!open && !busy) setEditing(null); }}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Editar producto</DialogTitle></DialogHeader>{editing && <form onSubmit={save} className="space-y-4">
       {(['brand','model','size','condition'] as const).map((field, index) => <label key={field} className="block space-y-1"><span>{['Marca','Modelo','Talla','Estado'][index]}</span><Input required value={editing[field]} onChange={e => setEditing({ ...editing, [field]: e.target.value })} /></label>)}
       <label className="block space-y-1"><span>Precio (CLP)</span><Input type="number" required min={0} step={1} value={editing.price} onChange={e => setEditing({ ...editing, price: Number(e.target.value) })} /></label>
+      <label className="block space-y-1"><span>Stock (pares disponibles)</span><Input type="number" min={0} step={1} value={editing.stock ?? 1} onChange={e => setEditing({ ...editing, stock: Number(e.target.value) })} /></label>
       <label className="block space-y-1"><span>Categoría</span><select className="h-10 w-full rounded-md border border-input bg-background px-3 text-foreground" value={editing.category} onChange={e => setEditing({ ...editing, category: e.target.value as Product['category'] })}>{categories.filter(c => c.id !== 'todo').map(c => <option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
       <label className="block space-y-2"><span>Foto del producto</span><Input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setPhoto(e.target.files?.[0] ?? null)} />{editing.image && !photo && <img src={editing.image} alt="Foto actual" className="h-24 w-24 object-cover" />}</label>
       <Button disabled={busy} className="w-full"><Save />{busy ? 'Guardando…' : 'Guardar producto'}</Button>

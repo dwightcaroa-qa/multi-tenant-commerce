@@ -12,6 +12,9 @@ export interface Product {
   price: number;
   image: string;
   category: Category;
+  stock?: number;
+  sold?: number;
+  last_sold_at?: string | null;
 }
 
 export const categories: { id: Category | "todo"; label: string }[] = [
