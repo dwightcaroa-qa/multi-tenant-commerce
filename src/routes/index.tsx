@@ -32,7 +32,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   const { data: catalog } = useSuspenseQuery(catalogQuery);
   const d = catalog.design;
-  const products = mergeCatalog(catalog.products as Product[]);
+  const products = mergeCatalog(catalog.products as Product[]).filter((p) => (p.stock ?? 1) > 0);
   const [cat, setCat] = useState<Category | "todo">("todo");
   const [q, setQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
