@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { fontsHref } from '@/lib/design';
+import { OrderDialog } from '@/components/store/OrderDialog';
 import { IdentityProvider } from '@/components/store/IdentityProvider';
 
 function NotFoundComponent() {
@@ -130,6 +131,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <IdentityProvider><Outlet /></IdentityProvider>
+      <OrderDialog />
       <Toaster position="top-center" />
     </QueryClientProvider>
   );
