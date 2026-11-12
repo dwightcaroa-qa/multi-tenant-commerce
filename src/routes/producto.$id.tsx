@@ -5,6 +5,7 @@ import { catalogQuery } from '@/lib/store.queries';
 import { mergeCatalog } from '@/lib/catalog';
 import { formatCLP, type Product } from '@/lib/products';
 import { whatsappOrder } from '@/lib/whatsapp';
+import { useOrder } from '@/components/store/OrderDialog';
 import { pageMeta } from '@/lib/page-meta';
 
 export const Route = createFileRoute('/producto/$id')({
@@ -24,7 +25,7 @@ function ProductPage() {
     <Button asChild variant="outline"><Link to="/">Volver a la tienda</Link></Button>
     {product ? <div className="mt-8 grid items-start gap-8 md:grid-cols-2">
       <img src={product.image} alt={`${product.brand} ${product.model}`} className="aspect-square w-full rounded-md object-cover" />
-      <div><p className="text-muted-foreground">{product.brand}</p><h1 className="mt-2 font-display text-3xl">{product.model}</h1><p className="mt-6">Talla {product.size}</p><p className="mt-2 text-muted-foreground">{product.condition}</p><p className="mt-6 text-2xl font-semibold">{formatCLP(product.price)}</p><Button className="mt-8" size="lg" onClick={() => window.open(whatsappOrder([{ product, qty: 1 }], window.location.origin), '_blank', 'noopener,noreferrer')}>Comprar por WhatsApp</Button></div>
+      <div><p className="text-muted-foreground">{product.brand}</p><h1 className="mt-2 font-display text-3xl">{product.model}</h1><p className="mt-6">Talla {product.size}</p><p className="mt-2 text-muted-foreground">{product.condition}</p><p className="mt-6 text-2xl font-semibold">{formatCLP(product.price)}</p><Button className="mt-8" size="lg" onClick={() => useOrder.getState().show(whatsappOrder([{ product, qty: 1 }], window.location.origin))}>Comprar por WhatsApp</Button></div>
     </div> : <h1 className="mt-12 font-display text-3xl">Producto no disponible</h1>}
   </main>;
 }

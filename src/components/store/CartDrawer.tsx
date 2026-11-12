@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useCart, cartCount, cartTotal } from "@/stores/cart";
 import { formatCLP } from "@/lib/products";
 import { whatsappOrder } from '@/lib/whatsapp';
+import { useOrder } from '@/components/store/OrderDialog';
 import { catalogQuery } from '@/lib/store.queries';
 import { mergeCatalog } from '@/lib/catalog';
 import { useQuery } from '@tanstack/react-query';
@@ -52,7 +53,7 @@ export function CartDrawer() {
             </div>
             <div className="space-y-3 border-t border-border p-4">
               <div className="flex justify-between text-lg"><span>Subtotal</span><span className="font-bold">{formatCLP(cartTotal(lines))}</span></div>
-              <Button size="lg" className="w-full uppercase tracking-wider" onClick={() => { window.open(whatsappOrder(lines, window.location.origin), '_blank', 'noopener,noreferrer'); }}>
+              <Button size="lg" className="w-full uppercase tracking-wider" onClick={() => { useOrder.getState().show(whatsappOrder(lines, window.location.origin)); }}>
                 Comprar por WhatsApp
               </Button>
             </div>
