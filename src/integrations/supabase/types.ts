@@ -67,14 +67,17 @@ export type Database = {
       }
       store_settings: {
         Row: {
+          design: Json
           id: boolean
           logo_url: string | null
         }
         Insert: {
+          design?: Json
           id?: boolean
           logo_url?: string | null
         }
         Update: {
+          design?: Json
           id?: boolean
           logo_url?: string | null
         }

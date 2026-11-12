@@ -12,6 +12,7 @@ import { mergeCatalog } from '@/lib/catalog';
 import { categories, formatCLP, type Product } from '@/lib/products';
 import { productSchema } from '@/lib/store.schemas';
 import { uploadImage } from '@/lib/image-upload';
+import { bodyFonts, displayFonts, readDesign, type Design } from '@/lib/design';
 import { pageMeta } from '@/lib/page-meta';
 
 export const Route = createFileRoute('/_authenticated/admin')({
@@ -26,6 +27,21 @@ function Admin() {
   const [editing, setEditing] = useState<Product | null>(null);
   const [photo, setPhoto] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
+  const [design, setDesign] = useState<Design>(() => readDesign(catalog.design));
+  const [heroFile, setHeroFile] = useState<File | null>(null);
+  async function saveDesign(event: FormEvent) {
+    event.preventDefault(); setBusy(true);
+    try {
+      const { data: current, error: readError } = await supabase.from('store_settings').select('design').eq('id', true).maybeSingle();
+      if (readError) throw readError;
+      const heroImage = heroFile ? await uploadImage(heroFile, 'store-images', 'hero') : readDesign(current?.design).heroImage;
+      const { error } = await supabase.from('store_settings').upsert({ id: true, design: { ...design, heroImage } });
+      if (error) throw error;
+      setHeroFile(null); await queryClient.invalidateQueries({ queryKey: ['catalog'] }); toast.success('Diseño guardado');
+    } catch (error) { toast.error(error instanceof Error ? error.message : 'No se pudo guardar el diseño.'); }
+    finally { setBusy(false); }
+  }
+  const textFields: [keyof Design, string, boolean?][] = [['storeName','Nombre de la tienda'],['announcement','Barra de anuncio'],['heroKicker','Texto pequeño de portada'],['heroTitle','Título de portada'],['heroText','Subtítulo de portada', true],['heroButton','Botón de portada'],['aboutTitle','Título "Sobre nosotros"'],['aboutText','Texto "Sobre nosotros"', true],['footerText','Texto del pie de página']];
   const list = mergeCatalog(catalog.products as Product[]);
   async function save(event: FormEvent) {
     event.preventDefault(); if (!editing) return; setBusy(true);
@@ -60,6 +76,17 @@ function Admin() {
     <div className="flex flex-wrap gap-3"><Button asChild variant="outline"><Link to="/">Ver tienda</Link></Button><Button asChild variant="ghost"><Link to="/perfil">Mi perfil</Link></Button></div>
     <h1 className="mt-10 font-display text-3xl uppercase md:text-4xl">Administrar tienda</h1>
     <section className="mt-8 flex flex-wrap items-center gap-5 border-y border-border py-6"><h2 className="text-lg font-semibold">Logo de la tienda</h2>{catalog.logo && <img src={catalog.logo} alt="Logo de la tienda" className="h-16 max-w-40 object-contain" />}<Button asChild variant="outline" disabled={busy}><label className="cursor-pointer"><Camera />Cambiar logo<input type="file" aria-label="Logo de la tienda" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={e => { void logo(e.target.files?.[0]); e.target.value = ''; }} /></label></Button></section>
+    <section className="mt-10 border-b border-border pb-10"><h2 className="font-display text-2xl uppercase">Textos y diseño</h2>
+      <form onSubmit={saveDesign} className="mt-6 grid gap-4 md:grid-cols-2">
+        {textFields.map(([key, label, long]) => <label key={key} className={`block space-y-1 ${long ? 'md:col-span-2' : ''}`}><span>{label}</span>{long ? <textarea className="min-h-20 w-full rounded-md border border-input bg-background px-3 py-2" value={design[key]} onChange={e => setDesign({ ...design, [key]: e.target.value })} /> : <Input value={design[key]} onChange={e => setDesign({ ...design, [key]: e.target.value })} />}</label>)}
+        <label className="block space-y-1"><span>Letra de títulos</span><select className="h-10 w-full rounded-md border border-input bg-background px-3" style={{ fontFamily: `"${design.displayFont}"` }} value={design.displayFont} onChange={e => setDesign({ ...design, displayFont: e.target.value })}>{displayFonts.map(f => <option key={f} value={f} style={{ fontFamily: `"${f}"` }}>{f}</option>)}</select></label>
+        <label className="block space-y-1"><span>Letra de textos</span><select className="h-10 w-full rounded-md border border-input bg-background px-3" style={{ fontFamily: `"${design.bodyFont}"` }} value={design.bodyFont} onChange={e => setDesign({ ...design, bodyFont: e.target.value })}>{bodyFonts.map(f => <option key={f} value={f} style={{ fontFamily: `"${f}"` }}>{f}</option>)}</select></label>
+        <label className="flex items-center gap-3"><span>Color principal</span><input type="color" value={design.primaryColor} onChange={e => setDesign({ ...design, primaryColor: e.target.value })} className="h-10 w-16 cursor-pointer rounded border border-input" /></label>
+        <label className="block space-y-1"><span>Foto de portada</span><Input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setHeroFile(e.target.files?.[0] ?? null)} /></label>
+        <div className="md:col-span-2 rounded-md border border-border p-4"><p className="text-sm text-muted-foreground">Vista previa</p><p className="text-3xl uppercase" style={{ fontFamily: `"${design.displayFont}"`, color: design.primaryColor }}>{design.storeName}</p><p style={{ fontFamily: `"${design.bodyFont}"` }}>{design.heroText}</p></div>
+        <Button disabled={busy} className="md:col-span-2"><Save />{busy ? 'Guardando…' : 'Guardar textos y diseño'}</Button>
+      </form>
+    </section>
     <section className="mt-10"><div className="flex flex-wrap items-center justify-between gap-4"><h2 className="font-display text-2xl uppercase">Productos</h2><Button onClick={() => { setPhoto(null); setEditing({ id: crypto.randomUUID(), brand: '', model: '', size: '', condition: 'Excelente estado', price: 0, image: '', category: 'zapatillas' }); }}><Plus />Nuevo producto</Button></div>
       <div className="mt-6 divide-y divide-border">{list.map(p => <article key={p.id} className="flex items-center gap-4 py-5"><img src={p.image} alt={`${p.brand} ${p.model}`} className="h-20 w-20 shrink-0 rounded-md object-cover" /><div className="min-w-0 flex-1"><p className="text-sm text-muted-foreground">{p.brand} · Talla {p.size}</p><h3 className="break-words font-semibold">{p.model}</h3><p>{formatCLP(p.price)}</p></div><Button variant="outline" onClick={() => { setPhoto(null); setEditing(p); }}>Editar</Button></article>)}</div>
     </section>

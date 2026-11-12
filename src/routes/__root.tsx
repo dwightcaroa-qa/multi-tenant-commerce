@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { fontsHref } from '@/lib/design';
 import { IdentityProvider } from '@/components/store/IdentityProvider';
 
 function NotFoundComponent() {
@@ -98,7 +99,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Archivo+Black&family=Manrope:wght@400;500;600;700&display=swap" },
+      { rel: "stylesheet", href: fontsHref },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),

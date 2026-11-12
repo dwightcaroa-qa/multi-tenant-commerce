@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { CartDrawer } from "@/components/store/CartDrawer";
 import { categories, formatCLP, type Category, type Product } from "@/lib/products";
 import { useCart, cartCount } from "@/stores/cart";
+import { designStyle } from "@/lib/design";
 import hero from "@/assets/hero.jpg";
 
 export const Route = createFileRoute("/")({
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { data: catalog } = useSuspenseQuery(catalogQuery);
+  const d = catalog.design;
   const products = mergeCatalog(catalog.products as Product[]);
   const [cat, setCat] = useState<Category | "todo">("todo");
   const [q, setQ] = useState("");
@@ -44,15 +46,15 @@ function Index() {
   const navItems = [...categories, { id: "about" as const, label: "Sobre Nosotros" }];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background" style={designStyle(d)}>
       <div className="bg-foreground py-2 text-center text-xs uppercase tracking-[0.2em] text-background">
-        ¡Envíos a todo Chile! · Calzado de segunda mano seleccionado con estilo
+        {d.announcement}
       </div>
 
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
           <button className="lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menú">{menuOpen ? <X /> : <Menu />}</button>
-          <a href="/" className="font-display text-2xl uppercase tracking-tight">{catalog.logo ? <img src={catalog.logo} alt="Segundo Paso" className="h-10 max-w-40 object-contain" /> : <>Segundo<span className="text-primary">Paso</span></>}</a>
+          <a href="/" className="font-display text-2xl uppercase tracking-tight">{catalog.logo ? <img src={catalog.logo} alt={d.storeName} className="h-10 max-w-40 object-contain" /> : d.storeName}</a>
           <nav className="hidden gap-6 text-sm lg:flex">
             {navItems.map((c) => (
               <button key={c.id} onClick={() => (c.id === "about" ? document.getElementById("nosotros")?.scrollIntoView({ behavior: "smooth" }) : pick(c.id))}
@@ -83,13 +85,13 @@ function Index() {
       </header>
 
       <section className="relative h-[78vh] min-h-[480px] overflow-hidden">
-        <img src={hero} alt="Calzado de segunda mano en escalera" width={1600} height={912} className="absolute inset-0 h-full w-full object-cover" />
+        <img src={d.heroImage || hero} alt="Calzado de segunda mano en escalera" width={1600} height={912} className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/20 to-transparent" />
         <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-16 text-background">
-          <p className="mb-3 text-xs uppercase tracking-[0.3em]">Moda circular</p>
-          <h1 className="max-w-3xl font-display text-5xl uppercase leading-[0.9] md:text-7xl">Pasos con historia. Estilo sin fecha.</h1>
-          <p className="mt-4 max-w-md text-background/80">Calzado vintage revisado a mano, listo para su segunda vida.</p>
-          <Button size="lg" className="mt-8 w-fit uppercase tracking-wider" onClick={() => pick("todo")}>Ver colección</Button>
+          <p className="mb-3 text-xs uppercase tracking-[0.3em]">{d.heroKicker}</p>
+          <h1 className="max-w-3xl font-display text-5xl uppercase leading-[0.9] md:text-7xl">{d.heroTitle}</h1>
+          <p className="mt-4 max-w-md text-background/80">{d.heroText}</p>
+          <Button size="lg" className="mt-8 w-fit uppercase tracking-wider" onClick={() => pick("todo")}>{d.heroButton}</Button>
         </div>
       </section>
 
@@ -130,12 +132,12 @@ function Index() {
 
       <section id="nosotros" className="bg-secondary">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-20 md:grid-cols-2">
-          <h2 className="font-display text-4xl uppercase md:text-5xl">Sobre nosotros</h2>
-          <p className="text-lg text-muted-foreground">Seleccionamos, limpiamos y revisamos cada par para darle una segunda vida. Menos desperdicio, más estilo: moda circular hecha en Chile.</p>
+          <h2 className="font-display text-4xl uppercase md:text-5xl">{d.aboutTitle}</h2>
+          <p className="text-lg text-muted-foreground">{d.aboutText}</p>
         </div>
       </section>
 
-      <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">© {new Date().getFullYear()} Segundo Paso · Envíos a todo Chile</footer>
+      <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">© {new Date().getFullYear()} {d.storeName} · {d.footerText}</footer>
       <CartDrawer />
     </div>
   );
