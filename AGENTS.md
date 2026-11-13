@@ -36,3 +36,6 @@ use the editor.
 - Serialize the per-request Query cache in router dehydration and restore it during hydration so SSR catalog reads are reused in the browser.
 - WhatsApp checkout uses each store's phone and slug-scoped permanent product links; carts contain one tenant, and confirmed sales use an atomic stock-decrement RPC with immutable price history.
 - Shared Storefront, ProductPage and TenantAdmin views use slug/store-id keyed Query caches so tenant navigation cannot reuse another store's administrative data.
+- Master contact replacement is an atomic master-only RPC that revokes old memberships; it changes the assigned account, never another user's auth email.
+- Store administration and image writes use manages_store for suspension and current verified assignment checks on every request; platform masters retain support access without impersonation.
+- Master recovery emails use authenticated server functions and the persisted assignment; recovery events are handled by the shared identity subscription.

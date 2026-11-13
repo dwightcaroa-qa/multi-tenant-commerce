@@ -1,10 +1,12 @@
 import { createServerFn } from '@tanstack/react-start';
+import { getRequest, getRequestHeader } from '@tanstack/react-start/server';
 import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { tenantDesign } from './design';
 import { mergeCatalog } from './catalog';
 import type { Database } from '@/integrations/supabase/types';
+import { masterContactSchema, masterAccessSchema } from './master.schemas';
 
 export const getCatalog = createServerFn({ method: 'GET' })
   .inputValidator((input: { slug?: string } = {}) => z.object({ slug: z.string().max(80).default('segundo-paso') }).parse(input))
@@ -49,7 +51,15 @@ export const getAccount = createServerFn({ method: 'GET' }).middleware([requireS
     context.supabase.from('store_memberships').select('store_id,stores(id,name,slug)').eq('user_id', context.userId),
   ]);
   if (master.error || profile.error || memberships.error) throw new Error('No se pudo cargar tu perfil.');
-  const stores = (memberships.data ?? []).flatMap(m => m.stores ? [m.stores] : []);
+  const managed = master.data ? await context.supabase.from('stores').select('id,name,slug') : null;
+  if (managed?.error) throw new Error('No se pudieron cargar las tiendas.');
+  const assigned = (memberships.data ?? []).flatMap(m => m.stores ? [m.stores] : []);
+  const permissions = await Promise.all(assigned.map(async store => {
+    const result = await context.supabase.rpc('manages_store', { target: store.id });
+    if (result.error) throw new Error('No se pudo verificar tu acceso.');
+    return result.data ? store : null;
+  }));
+  const stores = managed?.data ?? permissions.flatMap(store => store ? [store] : []);
   return { isAdmin: stores.length > 0, isMaster: Boolean(master.data), profile: profile.data, stores };
 });
 
@@ -72,9 +82,38 @@ export const getMasterStores = createServerFn({ method: 'GET' }).middleware([req
   const permission = await context.supabase.rpc('is_master');
   if (permission.error || !permission.data) throw new Error('Acceso restringido.');
   const [stores, assignments] = await Promise.all([
-    context.supabase.from('stores').select('id,name,slug,created_at').order('created_at', { ascending: false }),
+    context.supabase.from('stores').select('id,name,slug,created_at,whatsapp,admin_access_suspended').order('created_at', { ascending: false }),
     context.supabase.from('store_admin_assignments').select('store_id,email'),
   ]);
   if (stores.error || assignments.error) throw new Error('No se pudieron cargar las tiendas.');
   return { stores: stores.data ?? [], assignments: assignments.data ?? [] };
 });
+
+export const updateMasterContact = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(input => masterContactSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc('master_update_store_contact', { target: data.storeId, administrator_email: data.email, contact_phone: data.phone });
+    if (error) throw new Error('No se pudo actualizar el contacto. Revisa tu acceso y los datos.');
+    return { ok: true };
+  });
+
+export const setMasterAccess = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(input => masterAccessSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.rpc('master_set_store_access', { target: data.storeId, suspended: data.suspended });
+    if (error) throw new Error('No se pudo cambiar el acceso.');
+    return { ok: true };
+  });
+
+export const sendMasterRecovery = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator((input: { storeId: string }) => z.object({ storeId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const permission = await context.supabase.rpc('is_master');
+    if (permission.error || !permission.data) throw new Error('Acceso restringido.');
+    const assignment = await context.supabase.from('store_admin_assignments').select('email').eq('store_id', data.storeId).single();
+    if (assignment.error || !assignment.data) throw new Error('La tienda no tiene un administrador asignado.');
+    const origin = getRequestHeader('origin') ?? new URL(getRequest().url).origin;
+    const result = await context.supabase.auth.resetPasswordForEmail(assignment.data.email, { redirectTo: `${origin}/reset-password` });
+    if (result.error) throw new Error('No se pudo enviar el enlace. Inténtalo más tarde.');
+    return { ok: true };
+  });
