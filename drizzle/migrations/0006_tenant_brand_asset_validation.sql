@@ -1,0 +1,11 @@
+CREATE FUNCTION public.validate_tenant_content() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ DECLARE path text; old_path text; BEGIN IF TG_TABLE_NAME='stores' THEN IF length(trim(NEW.name)) NOT BETWEEN 1 AND 120 OR NEW.whatsapp !~ '^[0-9]{8,15}$' THEN RAISE EXCEPTION 'Nombre o WhatsApp inválido'; END IF; FOREACH path IN ARRAY ARRAY[NEW.logo_path,coalesce(NEW.design->>'heroImage','')] LOOP IF path<>'' AND split_part(path,'/',1)<>NEW.id::text AND NOT (TG_OP='UPDATE' AND (path=OLD.logo_path OR path=coalesce(OLD.design->>'heroImage',''))) THEN RAISE EXCEPTION 'La imagen debe pertenecer a la tienda'; END IF; END LOOP; IF NEW.design ? 'primaryColor' AND NEW.design->>'primaryColor' !~ '^#[0-9a-fA-F]{6}$' OR NEW.design ? 'secondaryColor' AND NEW.design->>'secondaryColor' !~ '^#[0-9a-fA-F]{6}$' THEN RAISE EXCEPTION 'Color inválido'; END IF; ELSE IF TG_OP='UPDATE' AND NEW.store_id<>OLD.store_id THEN RAISE EXCEPTION 'No se puede transferir un producto entre tiendas'; END IF; IF NEW.image<>'' AND split_part(NEW.image,'/',1)<>NEW.store_id::text AND NOT (TG_OP='UPDATE' AND NEW.image=OLD.image) THEN RAISE EXCEPTION 'La imagen debe pertenecer a la tienda'; END IF; END IF; RETURN NEW; END $$;
+CREATE TRIGGER validate_store_brand BEFORE INSERT OR UPDATE ON public.stores FOR EACH ROW EXECUTE FUNCTION public.validate_tenant_content();
+CREATE TRIGGER validate_product_tenant BEFORE INSERT OR UPDATE ON public.store_products FOR EACH ROW EXECUTE FUNCTION public.validate_tenant_content();
+REVOKE ALL ON FUNCTION public.handle_store_user() FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.validate_tenant_content() FROM PUBLIC,anon,authenticated;
+REVOKE ALL ON FUNCTION public.is_master() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.is_master() TO authenticated;
+REVOKE ALL ON FUNCTION public.manages_store(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.manages_store(uuid) TO anon,authenticated;
+REVOKE ALL ON FUNCTION public.store_asset_read(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.store_asset_read(text) TO anon,authenticated;

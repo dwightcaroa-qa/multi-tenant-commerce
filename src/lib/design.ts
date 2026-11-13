@@ -25,7 +25,7 @@ export type Design = typeof defaultDesign;
 
 export function readDesign(raw: unknown): Design {
   const d = { ...defaultDesign };
-  if (raw && typeof raw === 'object') for (const [k, v] of Object.entries(raw)) if (k in d && typeof v === 'string' && v.trim()) (d as Record<string, string>)[k] = v;
+  if (raw && typeof raw === 'object') for (const [k, v] of Object.entries(raw)) if (k in d && typeof v === 'string') (d as Record<string, string>)[k] = v;
   if (!(displayFonts as readonly string[]).includes(d.displayFont)) d.displayFont = defaultDesign.displayFont;
   if (!(bodyFonts as readonly string[]).includes(d.bodyFont)) d.bodyFont = defaultDesign.bodyFont;
   if (!/^#[0-9a-f]{6}$/i.test(d.primaryColor)) d.primaryColor = defaultDesign.primaryColor;

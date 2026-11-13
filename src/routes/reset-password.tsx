@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { pageMeta } from '@/lib/page-meta';
 
-export const Route = createFileRoute('/reset-password')({ head: () => pageMeta('Cambiar contraseña', 'Recupera el acceso a tu cuenta de Segundo Paso.'), component: Reset });
+export const Route = createFileRoute('/reset-password')({ head: () => pageMeta('Cambiar contraseña', 'Recupera el acceso a tu cuenta y tus tiendas.'), component: Reset });
 function Reset() {
   const [recovery, setRecovery] = useState(false);
   const [password, setPassword] = useState('');

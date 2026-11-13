@@ -15,6 +15,9 @@ export function IdentityProvider({ children }: { children: ReactNode }) {
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
       if (!['SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event)) return;
+      queryClient.removeQueries({ queryKey: ['account'] });
+      queryClient.removeQueries({ queryKey: ['admin-store'] });
+      queryClient.removeQueries({ queryKey: ['master-stores'] });
       void router.invalidate();
       if (event !== 'SIGNED_OUT') void queryClient.invalidateQueries();
     });
