@@ -36,7 +36,7 @@ function Auth() {
         if (error) throw error;
         await navigate({ to: '/perfil' });
       }
-    } catch { setMessage(mode === 'login' ? 'No pudimos iniciar sesión. Revisa tu correo, contraseña y confirmación de correo.' : 'No pudimos completar la solicitud. Inténtalo nuevamente.'); }
+    } catch { setMessage(mode === 'login' ? 'Revisa tu correo y contraseña. Si creaste tu cuenta con Google o Lovable, usa ese botón o «Olvidé mi contraseña» para crear una clave.' : 'No pudimos completar la solicitud. Inténtalo nuevamente.'); }
     finally { setBusy(false); }
   }
   async function social(provider: 'google' | 'lovable') {
