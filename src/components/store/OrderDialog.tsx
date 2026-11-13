@@ -3,17 +3,16 @@ import { MessageCircle, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { salesPhone } from '@/lib/whatsapp';
 
 export const useOrder = create<{ url: string | null; show: (url: string) => void; close: () => void }>(set => ({
   url: null, show: url => set({ url }), close: () => set({ url: null }),
 }));
 
-const phoneLabel = `+${salesPhone.slice(0, 2)} ${salesPhone.slice(2, 3)} ${salesPhone.slice(3, 7)} ${salesPhone.slice(7)}`;
 
 export function OrderDialog() {
   const { url, close } = useOrder();
-  const message = url ? decodeURIComponent(new URL(url).searchParams.get('text') ?? '') : '';
+  const message = url ? new URL(url).searchParams.get('text') ?? '' : '';
+  const phoneLabel = url ? `+${new URL(url).pathname.slice(1)}` : '';
   return <Dialog open={Boolean(url)} onOpenChange={open => { if (!open) close(); }}>
     <DialogContent>
       <DialogHeader>

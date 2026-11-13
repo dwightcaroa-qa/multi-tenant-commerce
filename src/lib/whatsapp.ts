@@ -1,13 +1,17 @@
 import { formatCLP, type Product } from './products';
 
 export const salesPhone = '56978678796';
-export function whatsappOrder(lines: { product: Product; qty: number }[], origin: string) {
+export function whatsappOrder(lines: { product: Product; qty: number }[], origin: string, phone = salesPhone, slug?: string) {
+  if (!/^[0-9]{8,15}$/.test(phone)) throw new Error('La tienda aún no tiene un WhatsApp válido.');
+  const storeIds = new Set(lines.map(l => l.product.store_id).filter(Boolean));
+  if (storeIds.size > 1) throw new Error('El pedido debe pertenecer a una sola tienda.');
+  const base = slug ? `${origin}/tienda/${encodeURIComponent(slug)}` : origin;
   const details = lines.map(({ product: p, qty }) => [
-    `${p.brand} ${p.model}`, `Talla: ${p.size}`, `Estado: ${p.condition}`,
-    `Cantidad: ${qty}`, `Precio por par: ${formatCLP(p.price)}`,
-    `Foto y modelo: ${origin}/producto/${encodeURIComponent(p.id)}`,
-  ].join('\n')).join('\n\n');
+    `${p.brand} ${p.model}`, p.size ? `Variante: ${p.size}` : '', p.condition ? `Estado: ${p.condition}` : '',
+    `Cantidad: ${qty}`, `Precio unitario: ${formatCLP(p.price)}`,
+    `Foto y modelo: ${base}/producto/${encodeURIComponent(p.id)}`,
+  ].filter(Boolean).join('\n')).join('\n\n');
   const total = lines.reduce((sum, line) => sum + line.product.price * line.qty, 0);
   const message = `Hola, quiero comprar:\n\n${details}\n\nTotal de productos: ${formatCLP(total)}\n¿Me confirmas disponibilidad, envío y los datos bancarios para pagar por transferencia?`;
-  return `https://wa.me/${salesPhone}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
