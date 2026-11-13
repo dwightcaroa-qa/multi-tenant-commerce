@@ -29,9 +29,10 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Store mutations use the browser's RLS-scoped client; administrator grants live in a protected roles table and are assigned only after the configured owner's email is verified, preventing visitor privilege escalation.
-- Public catalog reads use a publishable server client and merge persisted overrides with bundled sample products, retaining sample photos without seeding generated asset URLs.
+- Tenant mutations use the browser's RLS-scoped client and store_memberships; platform_masters and verified email assignments are protected, preventing visitor privilege escalation.
+- Public catalog reads use a publishable server client filtered by slug and store_id; bundled images are fallback-only for persisted legacy rows, never seed catalogs for new tenants.
 - Store and profile images use private Storage buckets with read policies and expiring URLs; workspace restrictions forbid public buckets.
 - Keep a single identity subscription in the shared provider and protected pages under the authenticated layout to prevent stale account controls and signed-out data exposure.
 - Serialize the per-request Query cache in router dehydration and restore it during hydration so SSR catalog reads are reused in the browser.
-- WhatsApp checkout uses click-to-chat links with permanent product pages, not expiring image URLs or automatic messages; keep the cart until the sale is confirmed outside the app.
+- WhatsApp checkout uses each store's phone and slug-scoped permanent product links; carts contain one tenant, and confirmed sales use an atomic stock-decrement RPC with immutable price history.
+- Shared Storefront, ProductPage and TenantAdmin views use slug/store-id keyed Query caches so tenant navigation cannot reuse another store's administrative data.

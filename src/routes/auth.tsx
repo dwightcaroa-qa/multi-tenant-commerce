@@ -8,7 +8,7 @@ import '@lovable.dev/cloud-auth-js/styles.css';
 import { useIdentity } from '@/components/store/IdentityProvider';
 import { pageMeta } from '@/lib/page-meta';
 
-export const Route = createFileRoute('/auth')({ head: () => pageMeta('Tu cuenta', 'Accede a tu perfil de Segundo Paso.'), component: Auth });
+export const Route = createFileRoute('/auth')({ head: () => pageMeta('Tu cuenta', 'Accede a tu perfil y a las tiendas asignadas.'), component: Auth });
 
 function Auth() {
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
@@ -49,7 +49,7 @@ function Auth() {
     finally { setBusy(false); }
   }
   return <main className="mx-auto min-h-screen max-w-md px-6 py-12">
-    <Link to="/" className="font-display text-2xl uppercase">Segundo<span className="text-primary">Paso</span></Link>
+    <Link to="/" className="font-display text-2xl uppercase">Tiendas</Link>
     <h1 className="mt-12 font-display text-3xl uppercase">{mode === 'signup' ? 'Crear cuenta' : mode === 'forgot' ? 'Recuperar contraseña' : 'Iniciar sesión'}</h1>
     <form onSubmit={submit} className="mt-8 space-y-5">
       {mode === 'signup' && <label className="block space-y-2"><span>Nombre</span><Input value={name} onChange={e => setName(e.target.value)} required autoComplete="name" /></label>}

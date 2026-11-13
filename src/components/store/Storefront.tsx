@@ -16,7 +16,7 @@ import hero from "@/assets/hero.jpg";
 export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
   const { data: catalog } = useSuspenseQuery(tenantCatalogQuery(slug));
   const d = catalog.design;
-  const products = catalog.products.filter(p => p.stock > 0);
+  const products = catalog.products.filter(p => (p.stock ?? 0) > 0);
   const categories = catalog.categories;
   const [cat, setCat] = useState<Category | "todo">("todo");
   const [q, setQ] = useState("");
@@ -40,12 +40,12 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
 
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-          <button className="lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menú">{menuOpen ? <X /> : <Menu />}</button>
+          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menú">{menuOpen ? <X /> : <Menu />}</Button>
           <a href={`/tienda/${slug}`} className="max-w-48 break-words font-display text-lg uppercase md:text-2xl">{catalog.logo ? <img src={catalog.logo} alt={d.storeName} className="h-10 max-w-40 object-contain" /> : d.storeName}</a>
-          <nav className="hidden gap-6 text-sm lg:flex">
+          <nav className="hidden max-w-[55%] flex-wrap gap-2 text-sm lg:flex">
             {navItems.map((c) => (
-              <button key={c.id} onClick={() => (c.id === "about" ? document.getElementById("nosotros")?.scrollIntoView({ behavior: "smooth" }) : pick(c.id))}
-                className={`uppercase tracking-wider transition-colors hover:text-primary ${cat === c.id ? "text-primary" : ""}`}>{c.label}</button>
+              <Button variant="ghost" key={c.id} onClick={() => (c.id === "about" ? document.getElementById("nosotros")?.scrollIntoView({ behavior: "smooth" }) : pick(c.id))}
+                className={`uppercase transition-colors hover:text-primary ${cat === c.id ? "text-primary" : ""}`}>{c.label}</Button>
             ))}
           </nav>
           <div className="flex items-center gap-1">
@@ -65,7 +65,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
         {menuOpen && (
           <nav className="flex flex-col border-t border-border px-4 py-2 lg:hidden">
             {navItems.map((c) => (
-              <button key={c.id} onClick={() => (c.id === "about" ? (setMenuOpen(false), document.getElementById("nosotros")?.scrollIntoView()) : pick(c.id))} className="py-3 text-left uppercase tracking-wider">{c.label}</button>
+              <Button variant="ghost" key={c.id} onClick={() => (c.id === "about" ? (setMenuOpen(false), document.getElementById("nosotros")?.scrollIntoView()) : pick(c.id))} className="justify-start py-3 text-left uppercase">{c.label}</Button>
             ))}
           </nav>
         )}
@@ -78,6 +78,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
           <p className="mb-3 text-xs uppercase tracking-[0.3em]">{d.heroKicker}</p>
           <h1 className="max-w-3xl break-words font-display text-4xl uppercase leading-tight md:text-6xl">{d.storeName}</h1>
           {d.subtitle && <p className="mt-4 text-xl">{d.subtitle}</p>}
+          {d.heroTitle !== d.storeName && <p className="mt-3 max-w-2xl text-xl">{d.heroTitle}</p>}
           <p className="mt-4 max-w-md opacity-80">{d.heroText}</p>
           <Button size="lg" className="mt-8 w-fit uppercase tracking-wider" onClick={() => pick("todo")}>{d.heroButton}</Button>
         </div>
@@ -88,9 +89,9 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
           <h2 className="font-display text-4xl uppercase">{categories.find((c) => c.id === cat)?.id === "todo" ? "Toda la colección" : categories.find((c) => c.id === cat)?.label}</h2>
           <div className="flex flex-wrap gap-2">
             {categories.map((c) => (
-              <button key={c.id} onClick={() => setCat(c.id)} className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${cat === c.id ? "border-foreground bg-foreground text-background" : "border-border hover:border-foreground"}`}>
+              <Button variant={cat === c.id ? 'default' : 'outline'} key={c.id} onClick={() => setCat(c.id)} className="text-sm">
                 {c.id === "todo" ? "Todo" : c.label}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
