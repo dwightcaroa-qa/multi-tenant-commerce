@@ -14,6 +14,18 @@ export type Database = {
   }
   public: {
     Tables: {
+      platform_masters: {
+        Row: {
+          user_id: string
+        }
+        Insert: {
+          user_id: string
+        }
+        Update: {
+          user_id?: string
+        }
+        Relationships: []
+      }
       product_overrides: {
         Row: {
           brand: string
@@ -74,6 +86,186 @@ export type Database = {
         }
         Relationships: []
       }
+      store_admin_assignments: {
+        Row: {
+          email: string
+          store_id: string
+        }
+        Insert: {
+          email: string
+          store_id: string
+        }
+        Update: {
+          email?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_admin_assignments_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      store_categories: {
+        Row: {
+          id: string
+          label: string
+          store_id: string
+        }
+        Insert: {
+          id: string
+          label: string
+          store_id: string
+        }
+        Update: {
+          id?: string
+          label?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_categories_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      store_memberships: {
+        Row: {
+          store_id: string
+          user_id: string
+        }
+        Insert: {
+          store_id: string
+          user_id: string
+        }
+        Update: {
+          store_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_memberships_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      store_products: {
+        Row: {
+          brand: string
+          category: string
+          condition: string
+          deleted: boolean
+          id: string
+          image: string
+          last_sold_at: string | null
+          model: string
+          price: number
+          size: string
+          sold: number
+          stock: number
+          store_id: string
+        }
+        Insert: {
+          brand?: string
+          category: string
+          condition?: string
+          deleted?: boolean
+          id: string
+          image?: string
+          last_sold_at?: string | null
+          model: string
+          price: number
+          size?: string
+          sold?: number
+          stock?: number
+          store_id: string
+        }
+        Update: {
+          brand?: string
+          category?: string
+          condition?: string
+          deleted?: boolean
+          id?: string
+          image?: string
+          last_sold_at?: string | null
+          model?: string
+          price?: number
+          size?: string
+          sold?: number
+          stock?: number
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_products_store_id_category_fkey"
+            columns: ["store_id", "category"]
+            isOneToOne: false
+            referencedRelation: "store_categories"
+            referencedColumns: ["store_id", "id"]
+          },
+          {
+            foreignKeyName: "store_products_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      store_sales: {
+        Row: {
+          id: string
+          product_id: string
+          product_name: string
+          quantity: number
+          sold_at: string
+          store_id: string
+          unit_price: number
+        }
+        Insert: {
+          id?: string
+          product_id: string
+          product_name: string
+          quantity: number
+          sold_at?: string
+          store_id: string
+          unit_price: number
+        }
+        Update: {
+          id?: string
+          product_id?: string
+          product_name?: string
+          quantity?: number
+          sold_at?: string
+          store_id?: string
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_sales_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_sales_store_id_product_id_fkey"
+            columns: ["store_id", "product_id"]
+            isOneToOne: false
+            referencedRelation: "store_products"
+            referencedColumns: ["store_id", "id"]
+          },
+        ]
+      }
       store_settings: {
         Row: {
           design: Json
@@ -89,6 +281,39 @@ export type Database = {
           design?: Json
           id?: boolean
           logo_url?: string | null
+        }
+        Relationships: []
+      }
+      stores: {
+        Row: {
+          created_at: string
+          design: Json
+          id: string
+          legacy_samples: boolean
+          logo_path: string
+          name: string
+          slug: string
+          whatsapp: string
+        }
+        Insert: {
+          created_at?: string
+          design?: Json
+          id?: string
+          legacy_samples?: boolean
+          logo_path?: string
+          name: string
+          slug: string
+          whatsapp?: string
+        }
+        Update: {
+          created_at?: string
+          design?: Json
+          id?: string
+          legacy_samples?: boolean
+          logo_path?: string
+          name?: string
+          slug?: string
+          whatsapp?: string
         }
         Relationships: []
       }
@@ -122,6 +347,22 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_master: { Args: never; Returns: boolean }
+      manages_store: { Args: { target: string }; Returns: boolean }
+      provision_store: {
+        Args: {
+          admin_email: string
+          contact_phone: string
+          store_name: string
+          store_slug: string
+        }
+        Returns: string
+      }
+      record_store_sale: {
+        Args: { product: string; target: string }
+        Returns: undefined
+      }
+      store_asset_read: { Args: { path: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"
