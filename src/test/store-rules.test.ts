@@ -20,7 +20,8 @@ describe('Store administration', () => {
     expect(mergeCatalog([])).toEqual([]);
   });
   it('retains deleted rows out of public catalogs', () => {
-    expect(mergeCatalog([{ ...products[0], deleted: true }])).toEqual([]);
+    if (!sample) throw new Error('Missing sample');
+    expect(mergeCatalog([{ ...sample, deleted: true }])).toEqual([]);
   });
   it('supports categories outside footwear', () => {
     expect(productSchema.parse({ ...products[0], category: 'cosmetica', size: '', condition: '' }).category).toBe('cosmetica');
