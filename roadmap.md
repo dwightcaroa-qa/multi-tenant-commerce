@@ -7,3 +7,5 @@
 - [x] Add tenant storefronts, scoped carts and configurable WhatsApp checkout.
 - [x] Add tenant administration and master store/email assignment.
 - [x] Test cross-store permissions and authenticated end-to-end flows.
+- [x] Add master contact editing, recovery emails, access suspension and direct store administration.
+- [x] Diagnose secondary-phone sign-in and verify master permissions and separate mobile browser access; hosted session-limit settings and email receipt remain unverified.

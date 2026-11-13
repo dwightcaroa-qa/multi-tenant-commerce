@@ -286,6 +286,7 @@ export type Database = {
       }
       stores: {
         Row: {
+          admin_access_suspended: boolean
           created_at: string
           design: Json
           id: string
@@ -296,6 +297,7 @@ export type Database = {
           whatsapp: string
         }
         Insert: {
+          admin_access_suspended?: boolean
           created_at?: string
           design?: Json
           id?: string
@@ -306,6 +308,7 @@ export type Database = {
           whatsapp?: string
         }
         Update: {
+          admin_access_suspended?: boolean
           created_at?: string
           design?: Json
           id?: string
@@ -349,6 +352,18 @@ export type Database = {
       }
       is_master: { Args: never; Returns: boolean }
       manages_store: { Args: { target: string }; Returns: boolean }
+      master_set_store_access: {
+        Args: { suspended: boolean; target: string }
+        Returns: undefined
+      }
+      master_update_store_contact: {
+        Args: {
+          administrator_email: string
+          contact_phone: string
+          target: string
+        }
+        Returns: undefined
+      }
       provision_store: {
         Args: {
           admin_email: string

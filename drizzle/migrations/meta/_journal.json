@@ -57,6 +57,13 @@
       "when": 1794583583784,
       "tag": "0007_tenant_query_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1794584282976,
+      "tag": "0008_master_store_access_controls",
+      "breakpoints": true
     }
   ]
 }

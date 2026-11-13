@@ -14,6 +14,11 @@ export function IdentityProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
+      if (event === 'PASSWORD_RECOVERY') {
+        sessionStorage.setItem('password-recovery', 'active');
+        void router.navigate({ to: '/reset-password', replace: true });
+        return;
+      }
       if (!['SIGNED_IN','SIGNED_OUT','USER_UPDATED'].includes(event)) return;
       queryClient.removeQueries({ queryKey: ['account'] });
       queryClient.removeQueries({ queryKey: ['admin-store'] });
