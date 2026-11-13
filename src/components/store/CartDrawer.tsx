@@ -5,16 +5,14 @@ import { useCart, cartCount, cartTotal } from "@/stores/cart";
 import { formatCLP } from "@/lib/products";
 import { whatsappOrder } from '@/lib/whatsapp';
 import { useOrder } from '@/components/store/OrderDialog';
-import { catalogQuery } from '@/lib/store.queries';
-import { mergeCatalog } from '@/lib/catalog';
+import { tenantCatalogQuery } from '@/lib/store.queries';
 import { useQuery } from '@tanstack/react-query';
-import type { Product } from '@/lib/products';
 
-export function CartDrawer() {
+export function CartDrawer({ slug = 'segundo-paso' }: { slug?: string }) {
   const { lines: storedLines, open, setOpen, setQty } = useCart();
-  const { data } = useQuery(catalogQuery);
-  const catalog = mergeCatalog((data?.products ?? []) as Product[]);
-  const lines = storedLines.map(line => ({ ...line, product: catalog.find(p => p.id === line.product.id) ?? line.product }));
+  const { data } = useQuery(tenantCatalogQuery(slug));
+  const catalog = data?.products ?? [];
+  const lines = storedLines.filter(line => line.product.store_id === data?.store.id).flatMap(line => { const product = catalog.find(p => p.id === line.product.id); return product ? [{ ...line, product }] : []; });
   const count = cartCount(lines);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -26,7 +24,7 @@ export function CartDrawer() {
         {lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 text-muted-foreground">
             <ShoppingBag className="h-10 w-10" />
-            <p>Aún no agregas zapatos.</p>
+            <p>Aún no agregas productos.</p>
           </div>
         ) : (
           <>
@@ -37,7 +35,7 @@ export function CartDrawer() {
                   <div className="flex-1">
                     <p className="text-xs uppercase tracking-wider text-muted-foreground">{p.brand}</p>
                     <p className="font-medium">{p.model}</p>
-                    <p className="text-sm text-muted-foreground">Talla {p.size}</p>
+                    <p className="text-sm text-muted-foreground">{p.size}</p>
                     <div className="mt-2 flex items-center gap-2">
                       <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => setQty(p.id, qty - 1)} aria-label="Restar"><Minus className="h-3 w-3" /></Button>
                       <span className="w-6 text-center text-sm">{qty}</span>
@@ -53,7 +51,7 @@ export function CartDrawer() {
             </div>
             <div className="space-y-3 border-t border-border p-4">
               <div className="flex justify-between text-lg"><span>Subtotal</span><span className="font-bold">{formatCLP(cartTotal(lines))}</span></div>
-              <Button size="lg" className="w-full uppercase tracking-wider" onClick={() => { useOrder.getState().show(whatsappOrder(lines, window.location.origin)); }}>
+              <Button disabled={!data?.store.whatsapp} size="lg" className="w-full uppercase tracking-wider" onClick={() => { useOrder.getState().show(whatsappOrder(lines, window.location.origin, data?.store.whatsapp ?? '', slug)); }}>
                 Comprar por WhatsApp
               </Button>
             </div>

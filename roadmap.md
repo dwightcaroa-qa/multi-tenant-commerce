@@ -1,5 +1,9 @@
 - [x] Add secure administrator access for the owner's verified email.
 - [x] Connect product photos and prices to the public catalog.
 - [x] Add profile name/photo and store logo editing.
-- [ ] Verify authenticated saving and public readback — blocked until the owner creates and confirms their account.
+- [ ] Verify authenticated saving and public readback.
 - [x] Direct purchases to the owner's WhatsApp with product details and permanent product/photo links.
+- [ ] Isolate stores, categories, products, sales and brand settings with tenant permissions.
+- [ ] Add tenant storefronts, scoped carts and configurable WhatsApp checkout.
+- [ ] Add tenant administration and master store/email assignment.
+- [ ] Test cross-store permissions and authenticated end-to-end flows.

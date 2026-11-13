@@ -2,8 +2,10 @@ import sneaker from "@/assets/sneaker.jpg";
 import boot from "@/assets/boot.jpg";
 import formal from "@/assets/formal.jpg";
 
-export type Category = "zapatillas" | "botines" | "formales" | "accesorios";
+export type Category = string;
 export interface Product {
+  store_id?: string;
+  deleted?: boolean;
   id: string;
   brand: string;
   model: string;

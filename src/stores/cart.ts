@@ -5,6 +5,8 @@ import type { Product } from "@/lib/products";
 interface Line { product: Product; qty: number }
 interface CartState {
   lines: Line[];
+  storeId: string | null;
+  selectStore: (id: string) => void;
   open: boolean;
   setOpen: (o: boolean) => void;
   add: (p: Product) => void;
@@ -16,10 +18,13 @@ export const useCart = create<CartState>()(
   persist(
     (set) => ({
       lines: [],
+      storeId: null,
+      selectStore: (id) => set(s => s.storeId === id ? s : { storeId: id, lines: [], open: false }),
       open: false,
       setOpen: (open) => set({ open }),
       add: (p) =>
         set((s) => {
+          if (p.store_id && s.storeId !== p.store_id) return { storeId: p.store_id, lines: [{ product: p, qty: 1 }], open: true };
           const ex = s.lines.find((l) => l.product.id === p.id);
           return {
             open: true,
@@ -34,7 +39,7 @@ export const useCart = create<CartState>()(
         })),
       clear: () => set({ lines: [] }),
     }),
-    { name: "segundo-paso-cart", partialize: (s) => ({ lines: s.lines }) },
+    { name: "tenant-cart", partialize: (s) => ({ lines: s.lines, storeId: s.storeId }) },
   ),
 );
 
