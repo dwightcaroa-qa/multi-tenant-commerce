@@ -39,3 +39,4 @@ use the editor.
 - Master contact replacement is an atomic master-only RPC that revokes old memberships; it changes the assigned account, never another user's auth email.
 - Store administration and image writes use manages_store for suspension and current verified assignment checks on every request; platform masters retain support access without impersonation.
 - Master recovery emails use authenticated server functions and the persisted assignment; recovery events are handled by the shared identity subscription.
+- Keep the official demo designation in the browser-safe demo-store configuration and link to its existing tenant storefront; showcasing a store must never reseed or overwrite its catalog or branding.
