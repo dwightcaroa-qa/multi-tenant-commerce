@@ -1,6 +1,5 @@
 import { products, type Product } from './products';
 
-export function mergeCatalog(overrides: Product[]): Product[] {
-  const changes = new Map(overrides.map(p => [p.id, p]));
-  return [...products.map(p => changes.get(p.id) ?? p), ...overrides.filter(p => !products.some(original => original.id === p.id))];
+export function mergeCatalog(rows: Product[], legacySamples = false): Product[] {
+  return rows.filter(p => !p.deleted).map(p => ({ ...p, image: p.image || (legacySamples ? products.find(sample => sample.id === p.id)?.image ?? '' : '') }));
 }

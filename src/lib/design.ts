@@ -18,6 +18,8 @@ export const defaultDesign = {
   bodyFont: 'Manrope' as string,
   primaryColor: '#c4612f',
   heroImage: '' as string,
+  subtitle: '',
+  secondaryColor: '#f0f1f3',
 };
 export type Design = typeof defaultDesign;
 
@@ -27,10 +29,16 @@ export function readDesign(raw: unknown): Design {
   if (!(displayFonts as readonly string[]).includes(d.displayFont)) d.displayFont = defaultDesign.displayFont;
   if (!(bodyFonts as readonly string[]).includes(d.bodyFont)) d.bodyFont = defaultDesign.bodyFont;
   if (!/^#[0-9a-f]{6}$/i.test(d.primaryColor)) d.primaryColor = defaultDesign.primaryColor;
+  if (!/^#[0-9a-f]{6}$/i.test(d.secondaryColor)) d.secondaryColor = defaultDesign.secondaryColor;
   return d;
 }
 
 export const designStyle = (d: Design) => ({
-  '--store-font-display': `"${d.displayFont}"`, '--store-font-sans': `"${d.bodyFont}"`, '--primary': d.primaryColor, '--ring': d.primaryColor,
+  '--store-font-display': `"${d.displayFont}"`, '--store-font-sans': `"${d.bodyFont}"`, '--primary': d.primaryColor, '--ring': d.primaryColor, '--secondary': d.secondaryColor,
   fontFamily: `"${d.bodyFont}", sans-serif`,
 }) as CSSProperties;
+
+export function tenantDesign(raw: unknown, name: string, legacy: boolean): Design {
+  const base = legacy ? defaultDesign : { ...defaultDesign, storeName: name, announcement: '', heroKicker: '', heroTitle: name, heroText: '', heroButton: 'Ver productos', aboutTitle: 'Sobre nosotros', aboutText: '', footerText: '', primaryColor: '#176b63' };
+  return { ...readDesign({ ...base, ...(raw && typeof raw === 'object' ? raw : {}) }), storeName: name };
+}
