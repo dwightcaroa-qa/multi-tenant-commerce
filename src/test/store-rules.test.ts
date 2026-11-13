@@ -16,4 +16,13 @@ describe('Store administration', () => {
   it('rejects negative prices', () => {
     expect(productSchema.safeParse({ ...products[0], price: -1 }).success).toBe(false);
   });
+  it('does not inject sample products into a new store', () => {
+    expect(mergeCatalog([])).toEqual([]);
+  });
+  it('retains deleted rows out of public catalogs', () => {
+    expect(mergeCatalog([{ ...products[0], deleted: true }])).toEqual([]);
+  });
+  it('supports categories outside footwear', () => {
+    expect(productSchema.parse({ ...products[0], category: 'cosmetica', size: '', condition: '' }).category).toBe('cosmetica');
+  });
 });

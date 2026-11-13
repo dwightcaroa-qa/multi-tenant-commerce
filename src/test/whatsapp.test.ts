@@ -17,3 +17,11 @@ it('includes the requested model photo link and bank transfer request', () => {
   expect(text).toContain('$109.980');
   expect(text).toContain('datos bancarios');
 });
+it('uses each tenant WhatsApp and permanent product address', () => {
+  const url = new URL(whatsappOrder([{ product: { ...products[0], store_id: 'store-b' }, qty: 1 }], 'https://shop.example', '15551234567', 'marca-b'));
+  expect(url.pathname).toBe('/15551234567');
+  expect(url.searchParams.get('text')).toContain('https://shop.example/tienda/marca-b/producto/p1');
+});
+it('rejects mixed-store orders', () => {
+  expect(() => whatsappOrder([{product:{...products[0],store_id:'a'},qty:1},{product:{...products[1],store_id:'b'},qty:1}], 'https://shop.example')).toThrow('una sola tienda');
+});
