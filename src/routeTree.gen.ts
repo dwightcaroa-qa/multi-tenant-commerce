@@ -17,6 +17,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
 import { Route as ProductoIdRouteImport } from './routes/producto.$id'
 import { Route as TiendaSlugIndexRouteImport } from './routes/tienda.$slug.index'
+import { Route as TiendaSlugProductoIdRouteImport } from './routes/tienda.$slug.producto.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -57,6 +58,11 @@ const TiendaSlugIndexRoute = TiendaSlugIndexRouteImport.update({
   path: '/tienda/$slug/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TiendaSlugProductoIdRoute = TiendaSlugProductoIdRouteImport.update({
+  id: '/tienda/$slug/producto/$id',
+  path: '/tienda/$slug/producto/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -66,6 +72,7 @@ export interface FileRoutesByFullPath {
   '/perfil': typeof AuthenticatedPerfilRoute
   '/producto/$id': typeof ProductoIdRoute
   '/tienda/$slug/': typeof TiendaSlugIndexRoute
+  '/tienda/$slug/producto/$id': typeof TiendaSlugProductoIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/perfil': typeof AuthenticatedPerfilRoute
   '/producto/$id': typeof ProductoIdRoute
   '/tienda/$slug': typeof TiendaSlugIndexRoute
+  '/tienda/$slug/producto/$id': typeof TiendaSlugProductoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
   '/producto/$id': typeof ProductoIdRoute
   '/tienda/$slug/': typeof TiendaSlugIndexRoute
+  '/tienda/$slug/producto/$id': typeof TiendaSlugProductoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -97,6 +106,7 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/producto/$id'
     | '/tienda/$slug/'
+    | '/tienda/$slug/producto/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -106,6 +116,7 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/producto/$id'
     | '/tienda/$slug'
+    | '/tienda/$slug/producto/$id'
   id:
     | '__root__'
     | '/'
@@ -116,6 +127,7 @@ export interface FileRouteTypes {
     | '/_authenticated/perfil'
     | '/producto/$id'
     | '/tienda/$slug/'
+    | '/tienda/$slug/producto/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -125,6 +137,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ProductoIdRoute: typeof ProductoIdRoute
   TiendaSlugIndexRoute: typeof TiendaSlugIndexRoute
+  TiendaSlugProductoIdRoute: typeof TiendaSlugProductoIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -185,6 +198,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TiendaSlugIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tienda/$slug/producto/$id': {
+      id: '/tienda/$slug/producto/$id'
+      path: '/tienda/$slug/producto/$id'
+      fullPath: '/tienda/$slug/producto/$id'
+      preLoaderRoute: typeof TiendaSlugProductoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -208,6 +228,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ProductoIdRoute: ProductoIdRoute,
   TiendaSlugIndexRoute: TiendaSlugIndexRoute,
+  TiendaSlugProductoIdRoute: TiendaSlugProductoIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
