@@ -234,12 +234,15 @@ export type Database = {
       }
       store_products: {
         Row: {
+          attributes: Json
           brand: string
           category: string
           condition: string
+          created_at: string
           deleted: boolean
           id: string
           image: string
+          images: Json
           last_sold_at: string | null
           model: string
           price: number
@@ -249,14 +252,18 @@ export type Database = {
           status: string
           stock: number
           store_id: string
+          variants: Json
         }
         Insert: {
+          attributes?: Json
           brand?: string
           category: string
           condition?: string
+          created_at?: string
           deleted?: boolean
           id: string
           image?: string
+          images?: Json
           last_sold_at?: string | null
           model: string
           price: number
@@ -266,14 +273,18 @@ export type Database = {
           status?: string
           stock?: number
           store_id: string
+          variants?: Json
         }
         Update: {
+          attributes?: Json
           brand?: string
           category?: string
           condition?: string
+          created_at?: string
           deleted?: boolean
           id?: string
           image?: string
+          images?: Json
           last_sold_at?: string | null
           model?: string
           price?: number
@@ -283,6 +294,7 @@ export type Database = {
           status?: string
           stock?: number
           store_id?: string
+          variants?: Json
         }
         Relationships: [
           {
@@ -405,6 +417,7 @@ export type Database = {
           logo_path: string
           modules: Json
           name: string
+          product_fields: Json
           slug: string
           store_type: string
           whatsapp: string
@@ -418,6 +431,7 @@ export type Database = {
           logo_path?: string
           modules?: Json
           name: string
+          product_fields?: Json
           slug: string
           store_type?: string
           whatsapp?: string
@@ -431,6 +445,7 @@ export type Database = {
           logo_path?: string
           modules?: Json
           name?: string
+          product_fields?: Json
           slug?: string
           store_type?: string
           whatsapp?: string
@@ -468,6 +483,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      adjust_variant: {
+        Args: { dres: number; dstock: number; v: Json; vid: string }
+        Returns: Json
+      }
       create_store_order: {
         Args: {
           buyer_name: string
