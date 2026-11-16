@@ -10,3 +10,7 @@
 - [x] Add master contact editing, recovery emails, access suspension and direct store administration.
 - [x] Highlight the official demo store in the master panel and verify its existing catalog and design.
 - [x] Diagnose secondary-phone sign-in and verify master permissions and separate mobile browser access; hosted session-limit settings and email receipt remain unverified.
+## Sistema modular
+- [x] Etapa 1: tipos de tienda y módulos como configuración, interruptores en Panel maestro, pedidos con número correlativo, reserva de stock sin doble venta, estados y sección Pedidos, Piezas únicas (A).
+- [ ] Etapa 2: Variantes y stock (B), Múltiples fotos (G, fotos privadas), Atributos (C), Filtros y orden (I).
+- [ ] Etapa 3: Opciones y extras (D), Disponibilidad y horario (E), Entrega con zonas (F), Guía de tallas (H).
