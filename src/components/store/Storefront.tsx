@@ -4,7 +4,6 @@ import { Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { AccountLink } from '@/components/store/AccountLink';
 import { tenantCatalogQuery } from '@/lib/store.queries';
-import { whatsappOrder } from '@/lib/whatsapp';
 import { useOrder } from '@/components/store/OrderDialog';
 import { Button } from "@/components/ui/button";
 import { CartDrawer } from "@/components/store/CartDrawer";
@@ -16,7 +15,7 @@ import hero from "@/assets/hero.jpg";
 export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
   const { data: catalog } = useSuspenseQuery(tenantCatalogQuery(slug));
   const d = catalog.design;
-  const products = catalog.products.filter(p => (p.stock ?? 0) > 0);
+  const products = catalog.products.filter(p => (p.stock ?? 0) > 0 && p.status !== 'vendido');
   const categories = catalog.categories;
   const [cat, setCat] = useState<Category | "todo">("todo");
   const [q, setQ] = useState("");
@@ -111,7 +110,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <span className="font-semibold">{formatCLP(p.price)}</span>
                 </div>
-                <Button className="mt-3 w-full uppercase tracking-wider" disabled={!catalog.store.whatsapp} onClick={() => useOrder.getState().show(whatsappOrder([{ product: p, qty: 1 }], window.location.origin, catalog.store.whatsapp, slug))}>Comprar</Button>
+                <Button className="mt-3 w-full uppercase tracking-wider" disabled={!catalog.store.whatsapp || (p.stock ?? 0) - (p.reserved ?? 0) < 1} onClick={() => useOrder.getState().show({ storeId: catalog.store.id, phone: catalog.store.whatsapp, slug, lines: [{ product: p, qty: 1 }] })}>{(p.stock ?? 0) - (p.reserved ?? 0) < 1 ? 'Reservado' : 'Comprar'}</Button>
                 <Button variant="outline" className="mt-2 w-full uppercase tracking-wider hover:bg-foreground hover:text-background" onClick={() => add(p)}>Agregar al carrito</Button>
               </article>
             ))}

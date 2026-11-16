@@ -3,7 +3,6 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Button } from "@/components/ui/button";
 import { useCart, cartCount, cartTotal } from "@/stores/cart";
 import { formatCLP } from "@/lib/products";
-import { whatsappOrder } from '@/lib/whatsapp';
 import { useOrder } from '@/components/store/OrderDialog';
 import { tenantCatalogQuery } from '@/lib/store.queries';
 import { useQuery } from '@tanstack/react-query';
@@ -51,7 +50,7 @@ export function CartDrawer({ slug = 'segundo-paso' }: { slug?: string }) {
             </div>
             <div className="space-y-3 border-t border-border p-4">
               <div className="flex justify-between text-lg"><span>Subtotal</span><span className="font-bold">{formatCLP(cartTotal(lines))}</span></div>
-              <Button disabled={!data?.store.whatsapp} size="lg" className="w-full uppercase tracking-wider" onClick={() => { useOrder.getState().show(whatsappOrder(lines, window.location.origin, data?.store.whatsapp ?? '', slug)); }}>
+              <Button disabled={!data?.store.whatsapp} size="lg" className="w-full uppercase tracking-wider" onClick={() => { if (data) useOrder.getState().show({ storeId: data.store.id, phone: data.store.whatsapp, slug, lines, fromCart: true }); }}>
                 Comprar por WhatsApp
               </Button>
             </div>
