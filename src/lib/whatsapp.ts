@@ -1,4 +1,15 @@
 import { formatCLP, type Product } from './products';
+import { orderNumber } from './modules';
+
+export type SavedOrder = { number: number; total: number; items: { product_id: string; name: string; variant?: string; condition?: string; qty: number; unit_price: number }[] };
+/** WhatsApp link for an order already saved in the database; prices and total come from the saved order. */
+export function whatsappSavedOrder(order: SavedOrder, buyer: { name: string; phone: string }, origin: string, phone: string, slug: string, notes = '') {
+  if (!/^[0-9]{8,15}$/.test(phone)) throw new Error('La tienda aún no tiene un WhatsApp válido.');
+  const base = `${origin}/tienda/${encodeURIComponent(slug)}`;
+  const details = order.items.map(i => [i.name, i.variant ? `Variante: ${i.variant}` : '', i.condition ? `Estado: ${i.condition}` : '', `Cantidad: ${i.qty}`, `Precio unitario: ${formatCLP(i.unit_price)}`, `Subtotal: ${formatCLP(i.qty * i.unit_price)}`, `Foto y modelo: ${base}/producto/${encodeURIComponent(i.product_id)}`].filter(Boolean).join('\n')).join('\n\n');
+  const message = `Hola, hice el pedido ${orderNumber(order.number)}\nNombre: ${buyer.name}\nWhatsApp: +${buyer.phone}\n\n${details}${notes ? `\n\nNotas: ${notes}` : ''}\n\nTotal: ${formatCLP(order.total)}\n¿Me confirmas los datos bancarios para pagar por transferencia y coordinar la entrega?`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}
 
 export const salesPhone = '56978678796';
 export function whatsappOrder(lines: { product: Product; qty: number }[], origin: string, phone = salesPhone, slug?: string) {

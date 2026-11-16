@@ -36,7 +36,7 @@ export const getCatalog = createServerFn({ method: 'GET' })
     if (signed.error) throw new Error('No se pudieron cargar las fotos.');
     const images = new Map((signed.data ?? []).flatMap(s => s.signedUrl ? [[s.path, s.signedUrl.replace(url, import.meta.env['VITE_SUPABASE_URL'])] as const] : []));
     return {
-      store: { id: store.id, slug: store.slug, name: store.name, whatsapp: store.whatsapp, legacy_samples: store.legacy_samples },
+      store: { id: store.id, slug: store.slug, name: store.name, whatsapp: store.whatsapp, legacy_samples: store.legacy_samples, store_type: store.store_type, modules: store.modules },
       products: mergeCatalog((rows.data ?? []).map(p => ({ ...p, image: images.get(p.image) ?? p.image })), store.legacy_samples),
       categories: [{ id: 'todo', label: 'Todo' }, ...(categories.data ?? [])],
       design: { ...design, heroImage: images.get(design.heroImage) ?? '' },
@@ -68,25 +68,29 @@ export const getAdminStore = createServerFn({ method: 'GET' }).middleware([requi
   .handler(async ({ data, context }) => {
     const permission = await context.supabase.rpc('manages_store', { target: data.storeId });
     if (permission.error || !permission.data) throw new Error('No tienes acceso a esta tienda.');
-    const [store, products, categories, sales] = await Promise.all([
+    const [store, products, categories, sales, orders, modules] = await Promise.all([
       context.supabase.from('stores').select('*').eq('id', data.storeId).single(),
       context.supabase.from('store_products').select('*').eq('store_id', data.storeId).eq('deleted', false),
       context.supabase.from('store_categories').select('*').eq('store_id', data.storeId).order('label'),
       context.supabase.from('store_sales').select('*').eq('store_id', data.storeId).order('sold_at', { ascending: false }),
+      context.supabase.from('store_orders').select('*').eq('store_id', data.storeId).order('number', { ascending: false }).limit(500),
+      context.supabase.from('platform_modules').select('id,label').order('sort'),
     ]);
-    if (store.error || products.error || categories.error || sales.error) throw new Error('No se pudo cargar tu tienda.');
-    return { store: store.data, products: products.data ?? [], categories: categories.data ?? [], sales: sales.data ?? [] };
+    if (store.error || products.error || categories.error || sales.error || orders.error || modules.error) throw new Error('No se pudo cargar tu tienda.');
+    return { store: store.data, products: products.data ?? [], categories: categories.data ?? [], sales: sales.data ?? [], orders: orders.data ?? [], modules: modules.data ?? [] };
   });
 
 export const getMasterStores = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const permission = await context.supabase.rpc('is_master');
   if (permission.error || !permission.data) throw new Error('Acceso restringido.');
-  const [stores, assignments] = await Promise.all([
-    context.supabase.from('stores').select('id,name,slug,created_at,whatsapp,admin_access_suspended').order('created_at', { ascending: false }),
+  const [stores, assignments, types, modules] = await Promise.all([
+    context.supabase.from('stores').select('id,name,slug,created_at,whatsapp,admin_access_suspended,store_type,modules').order('created_at', { ascending: false }),
     context.supabase.from('store_admin_assignments').select('store_id,email'),
+    context.supabase.from('store_types').select('id,label,modules').order('sort'),
+    context.supabase.from('platform_modules').select('id,label,description').order('sort'),
   ]);
-  if (stores.error || assignments.error) throw new Error('No se pudieron cargar las tiendas.');
-  return { stores: stores.data ?? [], assignments: assignments.data ?? [] };
+  if (stores.error || assignments.error || types.error || modules.error) throw new Error('No se pudieron cargar las tiendas.');
+  return { stores: stores.data ?? [], assignments: assignments.data ?? [], types: types.data ?? [], modules: modules.data ?? [] };
 });
 
 export const updateMasterContact = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
