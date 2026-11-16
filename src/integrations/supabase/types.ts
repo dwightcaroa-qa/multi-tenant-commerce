@@ -26,6 +26,27 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_modules: {
+        Row: {
+          description: string
+          id: string
+          label: string
+          sort: number
+        }
+        Insert: {
+          description?: string
+          id: string
+          label: string
+          sort?: number
+        }
+        Update: {
+          description?: string
+          id?: string
+          label?: string
+          sort?: number
+        }
+        Relationships: []
+      }
       product_overrides: {
         Row: {
           brand: string
@@ -158,6 +179,59 @@ export type Database = {
           },
         ]
       }
+      store_orders: {
+        Row: {
+          created_at: string
+          customer_name: string
+          customer_phone: string
+          delivery: Json
+          id: string
+          items: Json
+          notes: string
+          number: number
+          status: string
+          store_id: string
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          customer_name: string
+          customer_phone: string
+          delivery?: Json
+          id?: string
+          items: Json
+          notes?: string
+          number: number
+          status?: string
+          store_id: string
+          total: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          customer_name?: string
+          customer_phone?: string
+          delivery?: Json
+          id?: string
+          items?: Json
+          notes?: string
+          number?: number
+          status?: string
+          store_id?: string
+          total?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_orders_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_products: {
         Row: {
           brand: string
@@ -169,8 +243,10 @@ export type Database = {
           last_sold_at: string | null
           model: string
           price: number
+          reserved: number
           size: string
           sold: number
+          status: string
           stock: number
           store_id: string
         }
@@ -184,8 +260,10 @@ export type Database = {
           last_sold_at?: string | null
           model: string
           price: number
+          reserved?: number
           size?: string
           sold?: number
+          status?: string
           stock?: number
           store_id: string
         }
@@ -199,8 +277,10 @@ export type Database = {
           last_sold_at?: string | null
           model?: string
           price?: number
+          reserved?: number
           size?: string
           sold?: number
+          status?: string
           stock?: number
           store_id?: string
         }
@@ -284,6 +364,27 @@ export type Database = {
         }
         Relationships: []
       }
+      store_types: {
+        Row: {
+          id: string
+          label: string
+          modules: Json
+          sort: number
+        }
+        Insert: {
+          id: string
+          label: string
+          modules?: Json
+          sort?: number
+        }
+        Update: {
+          id?: string
+          label?: string
+          modules?: Json
+          sort?: number
+        }
+        Relationships: []
+      }
       stores: {
         Row: {
           admin_access_suspended: boolean
@@ -292,8 +393,10 @@ export type Database = {
           id: string
           legacy_samples: boolean
           logo_path: string
+          modules: Json
           name: string
           slug: string
+          store_type: string
           whatsapp: string
         }
         Insert: {
@@ -303,8 +406,10 @@ export type Database = {
           id?: string
           legacy_samples?: boolean
           logo_path?: string
+          modules?: Json
           name: string
           slug: string
+          store_type?: string
           whatsapp?: string
         }
         Update: {
@@ -314,11 +419,21 @@ export type Database = {
           id?: string
           legacy_samples?: boolean
           logo_path?: string
+          modules?: Json
           name?: string
           slug?: string
+          store_type?: string
           whatsapp?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "stores_store_type_fkey"
+            columns: ["store_type"]
+            isOneToOne: false
+            referencedRelation: "store_types"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -343,6 +458,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      create_store_order: {
+        Args: {
+          buyer_name: string
+          buyer_phone: string
+          order_items: Json
+          order_notes?: string
+          target: string
+        }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -354,6 +479,10 @@ export type Database = {
       manages_store: { Args: { target: string }; Returns: boolean }
       master_set_store_access: {
         Args: { suspended: boolean; target: string }
+        Returns: undefined
+      }
+      master_set_store_modules: {
+        Args: { module_config: Json; target: string; type_id: string }
         Returns: undefined
       }
       master_update_store_contact: {
@@ -373,8 +502,22 @@ export type Database = {
         }
         Returns: string
       }
+      provision_typed_store: {
+        Args: {
+          admin_email: string
+          contact_phone: string
+          store_name: string
+          store_slug: string
+          type_id: string
+        }
+        Returns: string
+      }
       record_store_sale: {
         Args: { product: string; target: string }
+        Returns: undefined
+      }
+      set_store_order_status: {
+        Args: { new_status: string; order_id: string; target: string }
         Returns: undefined
       }
       store_asset_read: { Args: { path: string }; Returns: boolean }
