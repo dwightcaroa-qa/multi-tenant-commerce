@@ -19,6 +19,11 @@ export interface Product {
   last_sold_at?: string | null;
   status?: string;
   reserved?: number;
+  variants?: unknown;
+  images?: unknown;
+  attributes?: unknown;
+  created_at?: string;
+  variant_id?: string;
 }
 
 export const categories: { id: Category | "todo"; label: string }[] = [

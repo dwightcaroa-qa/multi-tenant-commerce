@@ -32,7 +32,7 @@ export function OrderDialog() {
     if (!/^[0-9]{8,15}$/.test(phone)) { toast.error('Escribe tu WhatsApp con código de país, por ejemplo 56912345678.'); return; }
     setBusy(true);
     try {
-      const { data, error } = await supabase.rpc('create_store_order', { target: checkout.storeId, buyer_name: name.trim(), buyer_phone: phone, order_items: checkout.lines.map(l => ({ product_id: l.product.id, qty: l.qty })) });
+      const { data, error } = await supabase.rpc('create_store_order', { target: checkout.storeId, buyer_name: name.trim(), buyer_phone: phone, order_items: checkout.lines.map(l => ({ product_id: l.product.id, variant_id: l.product.variant_id ?? null, qty: l.qty })) });
       if (error) throw new Error(error.message.includes('stock') ? error.message : 'No se pudo crear el pedido. Inténtalo de nuevo.');
       const order = data as unknown as SavedOrder;
       setDone({ number: order.number, url: whatsappSavedOrder(order, { name: name.trim(), phone }, window.location.origin, checkout.phone, checkout.slug) });
@@ -58,7 +58,7 @@ export function OrderDialog() {
           <DialogTitle>Confirmar pedido</DialogTitle>
           <DialogDescription>Guardamos tu pedido y luego lo envías por WhatsApp.</DialogDescription>
         </DialogHeader>
-        <ul className="divide-y divide-border text-sm">{checkout?.lines.map(l => <li key={l.product.id} className="flex justify-between gap-3 py-2"><span>{l.qty} × {l.product.brand} {l.product.model}{l.product.size ? ` · ${l.product.size}` : ''}</span><span>{formatCLP(l.qty * l.product.price)}</span></li>)}</ul>
+        <ul className="divide-y divide-border text-sm">{checkout?.lines.map(l => <li key={`${l.product.id}:${l.product.variant_id ?? ''}`} className="flex justify-between gap-3 py-2"><span>{l.qty} × {l.product.brand} {l.product.model}{l.product.size ? ` · ${l.product.size}` : ''}</span><span>{formatCLP(l.qty * l.product.price)}</span></li>)}</ul>
         <p className="flex justify-between text-lg font-semibold"><span>Total</span><span>{formatCLP(total)}</span></p>
         <form onSubmit={submit} className="space-y-3">
           <label className="block space-y-1"><span>Tu nombre</span><Input required maxLength={80} value={name} onChange={e => setName(e.target.value)} /></label>
