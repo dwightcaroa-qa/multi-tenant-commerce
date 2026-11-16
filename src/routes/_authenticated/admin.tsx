@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { accountQuery } from '@/lib/store.queries';
@@ -11,6 +11,7 @@ export const Route = createFileRoute('/_authenticated/admin')({
   head: () => pageMeta('Administrar tienda', 'Productos, inventario, ventas y marca de tu tienda.'),
   loader: ({ context }) => context.queryClient.ensureQueryData(accountQuery),
   component: Admin,
+  errorComponent: ({ reset }) => { const router = useRouter(); return <main className="mx-auto max-w-xl px-4 py-16 text-center"><h1 className="font-display text-2xl">No se pudo cargar tu tienda</h1><p className="mt-3 text-muted-foreground">Revisa tu conexión e inténtalo de nuevo.</p><Button className="mt-6" onClick={() => { reset(); void router.invalidate(); }}>Reintentar</Button></main>; },
 });
 function Admin() {
   const { data } = useSuspenseQuery(accountQuery);
