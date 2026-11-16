@@ -31,13 +31,13 @@ export const getCatalog = createServerFn({ method: 'GET' })
     ]);
     if (rows.error || categories.error) throw new Error('No se pudo cargar la tienda.');
     const design = tenantDesign(store.design, store.name, store.legacy_samples);
-    const paths = [...new Set([design.heroImage, store.logo_path, ...(rows.data ?? []).map(p => p.image)].filter(p => p && !p.startsWith('/')))];
+    const paths = [...new Set([design.heroImage, store.logo_path, ...(rows.data ?? []).flatMap(p => [p.image, ...(Array.isArray(p.images) ? p.images as string[] : [])])].filter(p => typeof p === 'string' && p && !p.startsWith('/')))];
     const signed = paths.length ? await client.storage.from('store-images').createSignedUrls(paths, 3600) : { data: [], error: null };
     if (signed.error) throw new Error('No se pudieron cargar las fotos.');
     const images = new Map((signed.data ?? []).flatMap(s => s.signedUrl ? [[s.path, s.signedUrl.replace(url, import.meta.env['VITE_SUPABASE_URL'])] as const] : []));
     return {
-      store: { id: store.id, slug: store.slug, name: store.name, whatsapp: store.whatsapp, legacy_samples: store.legacy_samples, store_type: store.store_type, modules: store.modules },
-      products: mergeCatalog((rows.data ?? []).map(p => ({ ...p, image: images.get(p.image) ?? p.image })), store.legacy_samples),
+      store: { id: store.id, slug: store.slug, name: store.name, whatsapp: store.whatsapp, legacy_samples: store.legacy_samples, store_type: store.store_type, modules: store.modules, product_fields: Array.isArray(store.product_fields) ? store.product_fields as string[] : [] },
+      products: mergeCatalog((rows.data ?? []).map(p => ({ ...p, image: images.get(p.image) ?? p.image, images: (Array.isArray(p.images) ? p.images as string[] : []).flatMap(i => images.get(i) ? [images.get(i) as string] : []) })), store.legacy_samples),
       categories: [{ id: 'todo', label: 'Todo' }, ...(categories.data ?? [])],
       design: { ...design, heroImage: images.get(design.heroImage) ?? '' },
       logo: images.get(store.logo_path) ?? null,

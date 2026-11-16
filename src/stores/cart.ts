@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Product } from "@/lib/products";
+import { lineKey } from "@/lib/variants";
 
 interface Line { product: Product; qty: number }
 interface CartState {
@@ -25,17 +26,17 @@ export const useCart = create<CartState>()(
       add: (p) =>
         set((s) => {
           if (p.store_id && s.storeId !== p.store_id) return { storeId: p.store_id, lines: [{ product: p, qty: 1 }], open: true };
-          const ex = s.lines.find((l) => l.product.id === p.id);
+          const ex = s.lines.find((l) => lineKey(l.product) === lineKey(p));
           return {
             open: true,
             lines: ex
-              ? s.lines.map((l) => (l.product.id === p.id ? { ...l, qty: l.qty + 1 } : l))
+              ? s.lines.map((l) => (lineKey(l.product) === lineKey(p) ? { ...l, qty: l.qty + 1 } : l))
               : [...s.lines, { product: p, qty: 1 }],
           };
         }),
       setQty: (id, qty) =>
         set((s) => ({
-          lines: qty <= 0 ? s.lines.filter((l) => l.product.id !== id) : s.lines.map((l) => (l.product.id === id ? { ...l, qty } : l)),
+          lines: qty <= 0 ? s.lines.filter((l) => lineKey(l.product) !== id) : s.lines.map((l) => (lineKey(l.product) === id ? { ...l, qty } : l)),
         })),
       clear: () => set({ lines: [] }),
     }),
