@@ -71,6 +71,13 @@
       "when": 1794848848939,
       "tag": "0009_modular_store_types_and_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794848881349,
+      "tag": "0010_order_sales_link",
+      "breakpoints": true
     }
   ]
 }

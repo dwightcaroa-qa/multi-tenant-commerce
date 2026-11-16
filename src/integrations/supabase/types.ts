@@ -304,6 +304,7 @@ export type Database = {
       store_sales: {
         Row: {
           id: string
+          order_id: string | null
           product_id: string
           product_name: string
           quantity: number
@@ -313,6 +314,7 @@ export type Database = {
         }
         Insert: {
           id?: string
+          order_id?: string | null
           product_id: string
           product_name: string
           quantity: number
@@ -322,6 +324,7 @@ export type Database = {
         }
         Update: {
           id?: string
+          order_id?: string | null
           product_id?: string
           product_name?: string
           quantity?: number
@@ -330,6 +333,13 @@ export type Database = {
           unit_price?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "store_sales_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "store_orders"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "store_sales_store_id_fkey"
             columns: ["store_id"]
