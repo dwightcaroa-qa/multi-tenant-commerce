@@ -6,6 +6,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { tenantDesign } from './design';
 import { mergeCatalog } from './catalog';
 import type { Database } from '@/integrations/supabase/types';
+import type { Product } from './products';
 import { masterContactSchema, masterAccessSchema } from './master.schemas';
 
 export const getCatalog = createServerFn({ method: 'GET' })
@@ -37,7 +38,7 @@ export const getCatalog = createServerFn({ method: 'GET' })
     const images = new Map((signed.data ?? []).flatMap(s => s.signedUrl ? [[s.path, s.signedUrl.replace(url, import.meta.env['VITE_SUPABASE_URL'])] as const] : []));
     return {
       store: { id: store.id, slug: store.slug, name: store.name, whatsapp: store.whatsapp, legacy_samples: store.legacy_samples, store_type: store.store_type, modules: store.modules, product_fields: Array.isArray(store.product_fields) ? store.product_fields as string[] : [] },
-      products: mergeCatalog((rows.data ?? []).map(p => ({ ...p, image: images.get(p.image) ?? p.image, images: (Array.isArray(p.images) ? p.images as string[] : []).flatMap(i => images.get(i) ? [images.get(i) as string] : []) })), store.legacy_samples),
+      products: mergeCatalog((rows.data ?? []).map(p => ({ ...p, variants: (Array.isArray(p.variants) ? p.variants : []) as unknown as NonNullable<Product['variants']>, attributes: (p.attributes ?? {}) as Record<string, string>, image: images.get(p.image) ?? p.image, images: (Array.isArray(p.images) ? p.images as string[] : []).flatMap(i => images.get(i) ? [images.get(i) as string] : []) })), store.legacy_samples),
       categories: [{ id: 'todo', label: 'Todo' }, ...(categories.data ?? [])],
       design: { ...design, heroImage: images.get(design.heroImage) ?? '' },
       logo: images.get(store.logo_path) ?? null,
