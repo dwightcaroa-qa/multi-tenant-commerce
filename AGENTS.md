@@ -42,3 +42,4 @@ use the editor.
 - Keep the official demo designation in the browser-safe demo-store configuration and link to its existing tenant storefront; showcasing a store must never reseed or overwrite its catalog or branding.
 - Store types and modules are data (platform_modules, store_types templates, stores.modules jsonb); only masters change them via master_set_store_modules, so new types/modules need no code rewrite.
 - Orders are created only through the create_store_order RPC (server-side prices, row locks, reserved stock) before WhatsApp opens; status changes go through set_store_order_status, which owns stock and sales bookkeeping.
+- Product variants, gallery paths and attributes live as jsonb on store_products; the normalize_store_product trigger validates them, derives aggregate stock/reserved, and only order RPCs (app.stock_rpc flag) may change reservations.

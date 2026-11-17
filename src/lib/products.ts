@@ -19,9 +19,9 @@ export interface Product {
   last_sold_at?: string | null;
   status?: string;
   reserved?: number;
-  variants?: unknown;
-  images?: unknown;
-  attributes?: unknown;
+  variants?: { id: string; label: string; options?: Record<string, string>; stock: number; reserved?: number; price?: number | null }[];
+  images?: string[];
+  attributes?: Record<string, string>;
   created_at?: string;
   variant_id?: string;
 }
