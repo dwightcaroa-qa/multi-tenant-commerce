@@ -10,6 +10,8 @@ import { CartDrawer } from "@/components/store/CartDrawer";
 import { formatCLP, type Category } from "@/lib/products";
 import { useCart, cartCount } from "@/stores/cart";
 import { designStyle } from "@/lib/design";
+import { isModuleOn, readModules } from "@/lib/modules";
+import { filterProducts, filterValues, isLowStock, productAvailable, variantsOf, type Filters, type Sort } from "@/lib/variants";
 import hero from "@/assets/hero.jpg";
 
 export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
@@ -25,9 +27,18 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
   useEffect(() => { useCart.getState().selectStore(catalog.store.id); }, [catalog.store.id]);
   const count = cartCount(lines.filter(l => l.product.store_id === catalog.store.id));
 
-  const list = products.filter(
+  const mods = catalog.store.modules;
+  const filtersOn = isModuleOn(mods, 'filtros');
+  const variantsOn = isModuleOn(mods, 'variantes');
+  const axes = variantsOn ? (readModules(mods).variantes?.axes ?? []) : [];
+  const fields = isModuleOn(mods, 'atributos') ? catalog.store.product_fields : [];
+  const [filters, setFilters] = useState<Filters>({ options: {}, attributes: {} });
+  const [sort, setSort] = useState<Sort>('nuevos');
+  const base = products.filter(
     (p) => (cat === "todo" || p.category === cat) && `${p.brand} ${p.model}`.toLowerCase().includes(q.toLowerCase()),
   );
+  const list = filtersOn ? filterProducts(base, filters, sort) : base;
+  const values = filterValues(products, axes, fields);
   const pick = (c: Category | "todo") => { setCat(c); setMenuOpen(false); document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" }); };
   const navItems = [...categories, { id: "about" as const, label: "Sobre Nosotros" }];
 
@@ -94,26 +105,35 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
             ))}
           </div>
         </div>
+        {filtersOn && <div className="mb-8 flex flex-wrap items-end gap-3 text-sm">
+          <label className="space-y-1"><span className="block">Precio mínimo</span><input type="number" min={0} className="h-10 w-28 rounded-md border border-input bg-background px-2" value={filters.min ?? ''} onChange={e => setFilters({ ...filters, min: e.target.value ? Number(e.target.value) : undefined })} /></label>
+          <label className="space-y-1"><span className="block">Precio máximo</span><input type="number" min={0} className="h-10 w-28 rounded-md border border-input bg-background px-2" value={filters.max ?? ''} onChange={e => setFilters({ ...filters, max: e.target.value ? Number(e.target.value) : undefined })} /></label>
+          {axes.map(a => values.options[a]?.length ? <label key={a} className="space-y-1"><span className="block capitalize">{a}</span><select className="h-10 rounded-md border border-input bg-background px-2" value={filters.options[a] ?? ''} onChange={e => setFilters({ ...filters, options: { ...filters.options, [a]: e.target.value } })}><option value="">Todas</option>{values.options[a]?.map(v => <option key={v}>{v}</option>)}</select></label> : null)}
+          {fields.map(f => values.attributes[f]?.length ? <label key={f} className="space-y-1"><span className="block">{f}</span><select className="h-10 rounded-md border border-input bg-background px-2" value={filters.attributes[f] ?? ''} onChange={e => setFilters({ ...filters, attributes: { ...filters.attributes, [f]: e.target.value } })}><option value="">Todos</option>{values.attributes[f]?.map(v => <option key={v}>{v}</option>)}</select></label> : null)}
+          <label className="space-y-1"><span className="block">Ordenar</span><select className="h-10 rounded-md border border-input bg-background px-2" value={sort} onChange={e => setSort(e.target.value as Sort)}><option value="nuevos">Más nuevos</option><option value="precio-asc">Precio: menor a mayor</option><option value="precio-desc">Precio: mayor a menor</option></select></label>
+          <Button variant="ghost" onClick={() => { setFilters({ options: {}, attributes: {} }); setSort('nuevos'); }}>Limpiar</Button>
+        </div>}
         {list.length === 0 ? (
           <p className="py-20 text-center text-muted-foreground">No hay productos en esta categoría por ahora.</p>
         ) : (
           <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
-            {list.map((p) => (
+            {list.map((p) => { const units = productAvailable(p); const choose = variantsOn && variantsOf(p).length > 0; return (
               <article key={p.id} className="group">
                 <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
                   <img src={p.image} alt={`${p.brand} ${p.model}`} loading="lazy" width={816} height={816} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                  <span className="absolute left-3 top-3 rounded-full bg-background/90 px-2.5 py-1 text-[11px] font-medium">{p.condition}</span>
+                  {p.condition && <span className="absolute left-3 top-3 rounded-full bg-background/90 px-2.5 py-1 text-[11px] font-medium">{p.condition}</span>}
                 </div>
                 <p className="mt-3 text-xs uppercase tracking-wider text-muted-foreground">{p.brand}</p>
                 <h3 className="font-medium">{p.model}</h3>
-                <p className="text-sm text-muted-foreground">{p.size}</p>
+                <p className="text-sm text-muted-foreground">{choose ? variantsOf(p).map(v => v.label).join(' · ') : p.size}</p>{isLowStock(units) && <p className="text-xs font-semibold text-primary">Quedan pocas unidades</p>}
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <span className="font-semibold">{formatCLP(p.price)}</span>
                 </div>
-                <Button className="mt-3 w-full uppercase tracking-wider" disabled={!catalog.store.whatsapp || (p.stock ?? 0) - (p.reserved ?? 0) < 1} onClick={() => useOrder.getState().show({ storeId: catalog.store.id, phone: catalog.store.whatsapp, slug, lines: [{ product: p, qty: 1 }] })}>{(p.stock ?? 0) - (p.reserved ?? 0) < 1 ? 'Reservado' : 'Comprar'}</Button>
-                <Button variant="outline" className="mt-2 w-full uppercase tracking-wider hover:bg-foreground hover:text-background" onClick={() => add(p)}>Agregar al carrito</Button>
+                {choose ? <Button asChild={units > 0} disabled={units < 1} className="mt-3 w-full uppercase tracking-wider">{units > 0 ? <a href={`/tienda/${slug}/producto/${encodeURIComponent(p.id)}`}>Elegir opción</a> : 'Agotado'}</Button> : <>
+                <Button className="mt-3 w-full uppercase tracking-wider" disabled={!catalog.store.whatsapp || units < 1} onClick={() => useOrder.getState().show({ storeId: catalog.store.id, phone: catalog.store.whatsapp, slug, lines: [{ product: p, qty: 1 }] })}>{units < 1 ? 'Reservado' : 'Comprar'}</Button>
+                <Button variant="outline" disabled={units < 1} className="mt-2 w-full uppercase tracking-wider hover:bg-foreground hover:text-background" onClick={() => add(p)}>Agregar al carrito</Button></>}
               </article>
-            ))}
+            ); })}
           </div>
         )}
       </section>

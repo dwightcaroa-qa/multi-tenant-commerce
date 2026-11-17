@@ -48,7 +48,6 @@ export function ProductPage({ id, slug = 'segundo-paso' }: { id: string; slug?: 
         <p className="mt-2 text-muted-foreground">{product.condition}</p>
         <p className="mt-6 text-2xl font-semibold">{formatCLP(line.price)}</p>
         {variants.length > 0 && <fieldset className="mt-6"><legend className="mb-2 font-medium">Elige una opción</legend><div className="flex flex-wrap gap-2">{variants.map(v => { const out = variantAvailable(v) < 1; return <Button key={v.id} type="button" size="sm" variant={chosen?.id === v.id ? 'default' : 'outline'} disabled={out} aria-pressed={chosen?.id === v.id} className={out ? 'line-through' : ''} onClick={() => setVariantId(v.id)}>{v.label}</Button>; })}</div></fieldset>}
-        {data.design.sizeGuide && isModuleOn(mods, 'guia_tallas') && <a className="mt-3 inline-block text-sm underline" href={data.design.sizeGuide} target="_blank" rel="noopener noreferrer">Ver guía de tallas</a>}
         {soldOut ? <p className="mt-4 font-semibold text-destructive">Agotado</p> : isLowStock(units) && <p className="mt-4 font-semibold text-primary">Quedan pocas unidades</p>}
         <div className="mt-8 flex flex-wrap gap-3">
           <Button disabled={!data.store.whatsapp || soldOut || needsChoice || units < 1} size="lg" onClick={() => useOrder.getState().show({ storeId: data.store.id, phone: data.store.whatsapp, slug, lines: [{ product: line, qty: 1 }] })}>{soldOut ? 'Agotado' : needsChoice ? 'Elige una opción' : units < 1 ? 'Reservado' : 'Comprar por WhatsApp'}</Button>
