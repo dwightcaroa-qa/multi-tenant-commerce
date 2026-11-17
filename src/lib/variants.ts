@@ -14,7 +14,7 @@ export const isLowStock = (units: number) => units > 0 && units <= LOW_STOCK;
 export const withVariant = (p: Product, v: Variant): Product => ({ ...p, variant_id: v.id, size: v.label, price: v.price ?? p.price });
 export const lineKey = (p: Pick<Product, 'id' | 'variant_id'>) => (p.variant_id ? `${p.id}:${p.variant_id}` : p.id);
 
-export type Filters = { min?: number; max?: number; options: Record<string, string>; attributes: Record<string, string> };
+export type Filters = { min?: number | undefined; max?: number | undefined; options: Record<string, string>; attributes: Record<string, string> };
 export type Sort = 'nuevos' | 'precio-asc' | 'precio-desc';
 
 export function filterProducts(list: Product[], f: Filters, sort: Sort) {
