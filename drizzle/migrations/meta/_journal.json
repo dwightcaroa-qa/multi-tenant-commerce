@@ -85,6 +85,13 @@
       "when": 1794849575581,
       "tag": "0011_variants_photos_attributes",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794878711775,
+      "tag": "0012_gallery_photo_read",
+      "breakpoints": true
     }
   ]
 }

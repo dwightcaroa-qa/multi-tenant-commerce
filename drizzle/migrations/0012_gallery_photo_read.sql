@@ -1,0 +1,2 @@
+CREATE OR REPLACE FUNCTION public.store_asset_read(path text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO 'public' AS $function$ SELECT EXISTS(SELECT 1 FROM public.stores WHERE logo_path=path OR design->>'heroImage'=path) OR EXISTS(SELECT 1 FROM public.store_products WHERE (image=path OR images ? path) AND (NOT deleted AND stock>0 OR public.manages_store(store_id))) $function$;
+CREATE INDEX IF NOT EXISTS store_products_images_gin ON public.store_products USING gin (images);
