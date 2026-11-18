@@ -1,0 +1,8 @@
+/** Human-entered local addresses never determine the public storefront URL. */
+export function storefrontSlug(name: string, existing: readonly string[] = []): string {
+  const base = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70).replace(/-+$/g, '') || 'tienda';
+  let candidate = base;
+  let suffix = 2;
+  while (existing.includes(candidate)) candidate = `${base}-${suffix++}`;
+  return candidate;
+}

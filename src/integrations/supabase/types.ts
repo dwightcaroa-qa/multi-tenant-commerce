@@ -409,6 +409,7 @@ export type Database = {
       }
       stores: {
         Row: {
+          address: string
           admin_access_suspended: boolean
           created_at: string
           design: Json
@@ -423,6 +424,7 @@ export type Database = {
           whatsapp: string
         }
         Insert: {
+          address?: string
           admin_access_suspended?: boolean
           created_at?: string
           design?: Json
@@ -437,6 +439,7 @@ export type Database = {
           whatsapp?: string
         }
         Update: {
+          address?: string
           admin_access_suspended?: boolean
           created_at?: string
           design?: Json
@@ -521,6 +524,17 @@ export type Database = {
           target: string
         }
         Returns: undefined
+      }
+      provision_addressed_store: {
+        Args: {
+          admin_email: string
+          contact_phone: string
+          local_address: string
+          store_name: string
+          store_slug: string
+          type_id: string
+        }
+        Returns: string
       }
       provision_store: {
         Args: {

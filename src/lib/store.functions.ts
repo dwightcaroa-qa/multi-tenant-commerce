@@ -85,7 +85,7 @@ export const getMasterStores = createServerFn({ method: 'GET' }).middleware([req
   const permission = await context.supabase.rpc('is_master');
   if (permission.error || !permission.data) throw new Error('Acceso restringido.');
   const [stores, assignments, types, modules] = await Promise.all([
-    context.supabase.from('stores').select('id,name,slug,created_at,whatsapp,admin_access_suspended,store_type,modules').order('created_at', { ascending: false }),
+    context.supabase.from('stores').select('id,name,slug,address,created_at,whatsapp,admin_access_suspended,store_type,modules').order('created_at', { ascending: false }),
     context.supabase.from('store_admin_assignments').select('store_id,email'),
     context.supabase.from('store_types').select('id,label,modules').order('sort'),
     context.supabase.from('platform_modules').select('id,label,description').order('sort'),

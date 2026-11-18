@@ -40,6 +40,7 @@ use the editor.
 - Store administration and image writes use manages_store for suspension and current verified assignment checks on every request; platform masters retain support access without impersonation.
 - Master recovery emails use authenticated server functions and the persisted assignment; recovery events are handled by the shared identity subscription.
 - Master action failures use a shared error classifier that handles plain RPC error objects, so expected registration rejections remain actionable without leaking database details.
+- Physical addresses live on stores independently of slugs; master registration generates a unique URL from the store name and persists address plus provisioning atomically via RPC, so free-form street addresses never undergo URL validation.
 - Keep the official demo designation in the browser-safe demo-store configuration and link to its existing tenant storefront; showcasing a store must never reseed or overwrite its catalog or branding.
 - Store types and modules are data (platform_modules, store_types templates, stores.modules jsonb); only masters change them via master_set_store_modules, so new types/modules need no code rewrite.
 - Orders are created only through the create_store_order RPC (server-side prices, row locks, reserved stock) before WhatsApp opens; status changes go through set_store_order_status, which owns stock and sales bookkeeping.

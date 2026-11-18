@@ -15,3 +15,4 @@
 - [x] Etapa 2: Variantes y stock (B), Múltiples fotos (G, fotos privadas), Atributos (C), Filtros y orden (I).
 - [ ] Etapa 3: Opciones y extras (D), Disponibilidad y horario (E), Entrega con zonas (F), Guía de tallas (H).
 - [x] Diagnose blocked store registration, show actionable failures and verify creation through the signed-in master panel.
+- [x] Separate physical store address from its automatically generated storefront link and verify saved registration.
