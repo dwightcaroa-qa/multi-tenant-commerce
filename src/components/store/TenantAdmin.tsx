@@ -2,6 +2,7 @@ import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Camera, Plus, Save, Trash2 } from 'lucide-react';
 import { OrdersPanel } from './OrdersPanel';
+import { StoreLink } from './StoreLink';
 import { AttributesEditor, PhotosEditor, VariantsEditor, type GalleryItem } from './ProductExtras';
 import { variantsOf, type Variant } from '@/lib/variants';
 import { isModuleOn, readModules, productStatuses, conditions } from '@/lib/modules';
@@ -91,6 +92,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
   }
   const fields: [keyof Design, string, boolean?][] = [['storeName','Nombre de la tienda'],['subtitle','Subtítulo'],['announcement','Anuncio'],['heroKicker','Texto pequeño de portada'],['heroTitle','Título de portada'],['heroText','Texto de portada',true],['heroButton','Botón de portada'],['aboutTitle','Título sobre nosotros'],['aboutText','Sobre nosotros',true],['footerText','Pie de página']];
   return <>
+    <StoreLink key={data.store.slug} slug={data.store.slug} />
     <section className="mt-8 border-y border-border py-6"><div className="flex flex-wrap items-center gap-4"><h2 className="text-xl font-semibold">Identidad de marca</h2><Button asChild variant="outline" disabled={busy}><label className="cursor-pointer"><Camera />Cambiar logo<input aria-label="Logo de la tienda" type="file" className="sr-only" accept="image/jpeg,image/png,image/webp" onChange={e => { const file = e.target.files?.[0]; if (file) void act(async () => { const path = await uploadImage(file, 'store-images', `${storeId}/logo`); const { error } = await supabase.from('stores').update({ logo_path: path }).eq('id', storeId); if (error) throw error; }, 'Logo actualizado'); }} /></label></Button></div>
       <form onSubmit={saveDesign} className="mt-6 grid gap-4 md:grid-cols-2">
         {fields.map(([key,label,long]) => <label key={key} className={`space-y-1 ${long ? 'md:col-span-2' : ''}`}><span>{label}</span>{long ? <textarea maxLength={2000} className="min-h-24 w-full rounded-md border border-input bg-background px-3 py-2" value={design[key]} onChange={e => setDesign({ ...design, [key]: e.target.value })} /> : <Input maxLength={200} required={key==='storeName'} value={design[key]} onChange={e => setDesign({ ...design, [key]: e.target.value })} />}</label>)}

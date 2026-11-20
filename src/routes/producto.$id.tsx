@@ -3,12 +3,15 @@ import { ProductPage } from '@/components/store/ProductPage';
 import { tenantCatalogQuery } from '@/lib/store.queries';
 import { pageMeta } from '@/lib/page-meta';
 import { formatCLP } from '@/lib/products';
+import { StoreLoadError, StoreNotFound } from '@/components/store/StoreRouteFeedback';
 export const Route = createFileRoute('/producto/$id')({
   loader: async ({ context, params }) => {
     const catalog = await context.queryClient.ensureQueryData(tenantCatalogQuery('segundo-paso'));
     const product = catalog.products.find(p => p.id === params.id);
-    return { name: catalog.store.name, title: product?.model ?? 'Producto no disponible', description: product ? `${product.brand} · ${formatCLP(product.price)}` : 'Consulta el catálogo de la tienda.' };
+    return { name: catalog.store.name, title: product?.model ?? 'Producto no disponible', description: product ? `${product.brand} · ${formatCLP(product.price)}` : 'Consulta el catálogo de la tienda.', image: product?.image };
   },
-  head: ({ loaderData }) => pageMeta(loaderData?.title ?? 'Producto', loaderData?.description ?? 'Catálogo de productos.', loaderData?.name),
+  head: ({ loaderData }) => pageMeta(loaderData?.title ?? 'Producto', loaderData?.description ?? 'Catálogo de productos.', loaderData?.name, loaderData?.image),
   component: () => <ProductPage id={Route.useParams().id}  />,
+  errorComponent: StoreLoadError,
+  notFoundComponent: StoreNotFound,
 });

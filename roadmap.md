@@ -16,3 +16,4 @@
 - [ ] Etapa 3: Opciones y extras (D), Disponibilidad y horario (E), Entrega con zonas (F), Guía de tallas (H).
 - [x] Diagnose blocked store registration, show actionable failures and verify creation through the signed-in master panel.
 - [x] Separate physical store address from its automatically generated storefront link and verify saved registration.
+- [x] Verify unique tenant URLs and isolated catalogs/carts; add a full public URL with copy confirmation to each seller panel.
