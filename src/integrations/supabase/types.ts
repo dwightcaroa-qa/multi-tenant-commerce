@@ -500,6 +500,21 @@ export type Database = {
         }
         Returns: Json
       }
+      get_public_store: {
+        Args: { store_slug: string }
+        Returns: {
+          design: Json
+          id: string
+          legacy_samples: boolean
+          logo_path: string
+          modules: Json
+          name: string
+          product_fields: Json
+          slug: string
+          store_type: string
+          whatsapp: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

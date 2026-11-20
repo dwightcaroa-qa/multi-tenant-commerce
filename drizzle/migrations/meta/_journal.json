@@ -99,6 +99,13 @@
       "when": 1795006070152,
       "tag": "0013_store_physical_address",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795180535416,
+      "tag": "0014_restrict_tenant_private_reads",
+      "breakpoints": true
     }
   ]
 }

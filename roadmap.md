@@ -17,3 +17,4 @@
 - [x] Diagnose blocked store registration, show actionable failures and verify creation through the signed-in master panel.
 - [x] Separate physical store address from its automatically generated storefront link and verify saved registration.
 - [x] Verify unique tenant URLs and isolated catalogs/carts; add a full public URL with copy confirmation to each seller panel.
+- [ ] Close legacy public reads, restrict private tenant settings, and verify seller isolation plus public catalogs.
