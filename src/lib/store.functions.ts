@@ -24,7 +24,8 @@ export const getCatalog = createServerFn({ method: 'GET' })
         return fetch(input, { ...init, headers });
       } },
     });
-    const { data: store, error } = await client.from('stores').select('*').eq('slug', data.slug).maybeSingle();
+    const { data: storeRows, error } = await client.rpc('get_public_store', { store_slug: data.slug });
+    const store = storeRows?.[0];
     if (error || !store) throw new Error('Tienda no disponible.');
     const [rows, categories] = await Promise.all([
       client.from('store_products').select('*').eq('store_id', store.id),
