@@ -15,4 +15,15 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    server: {
+      proxy: {
+        "/~oauth": {
+          target: "https://1f574f5b-ed49-4059-95b3-f9b9393b0be5.lovableproject.com",
+          changeOrigin: true,
+          secure: false,
+        },
+      },
+    },
+  },
 });
