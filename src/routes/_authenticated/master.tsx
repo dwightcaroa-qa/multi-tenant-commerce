@@ -2,13 +2,63 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useState, type FormEvent } from 'react';
-import { Plus, Store, ExternalLink, Pencil, Mail, Settings, Save, Blocks } from 'lucide-react';
+import {
+  Plus,
+  Store,
+  ExternalLink,
+  Pencil,
+  Mail,
+  Settings,
+  Save,
+  Blocks,
+  Search,
+  Copy,
+  Check,
+  MessageCircle,
+  MoreHorizontal,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  User,
+  Layers,
+} from 'lucide-react';
 import { readModules, type ModuleConfig } from '@/lib/modules';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from '@/components/ui/sheet';
 import { accountQuery, masterStoresQuery } from '@/lib/store.queries';
 import { updateMasterContact, setMasterAccess, sendMasterRecovery } from '@/lib/store.functions';
 import { supabase } from '@/integrations/supabase/client';
@@ -16,22 +66,829 @@ import { pageMeta } from '@/lib/page-meta';
 import { demoStore } from '@/lib/demo-store';
 import { masterActionError } from '@/lib/master-errors';
 import { storefrontSlug } from '@/lib/store-address';
-export const Route = createFileRoute('/_authenticated/master')({head:()=>pageMeta('Panel maestro','Registro, contactos y acceso de tiendas independientes.'),loader:({context})=>context.queryClient.ensureQueryData(accountQuery),component:Master});
-function Master(){const {data}=useSuspenseQuery(accountQuery);return data.isMaster ? <MasterPanel /> : <main className="mx-auto max-w-4xl p-8"><h1 className="font-display text-3xl">Acceso restringido</h1><Button asChild variant="link"><Link to="/perfil">Volver a mi perfil</Link></Button></main>;}
-function MasterPanel(){
- const {data}=useSuspenseQuery(masterStoresQuery);const cache=useQueryClient();
- const updateContact=useServerFn(updateMasterContact);const updateAccess=useServerFn(setMasterAccess);const recovery=useServerFn(sendMasterRecovery);
- const [name,setName]=useState('');const [address,setAddress]=useState('');const [email,setEmail]=useState('');const [phone,setPhone]=useState('');const [busy,setBusy]=useState(false);const [type,setType]=useState('otro');const [mods,setMods]=useState<{storeId:string;name:string;type:string;modules:ModuleConfig}|null>(null);
- const slug=storefrontSlug(name,data.stores.map(s=>s.slug));
- const [editing,setEditing]=useState<{storeId:string;name:string;email:string;phone:string}|null>(null);
- async function refresh(){await Promise.all([cache.invalidateQueries({queryKey:['master-stores']}),cache.invalidateQueries({queryKey:['account']}),cache.invalidateQueries({queryKey:['admin-store']}),cache.invalidateQueries({queryKey:['catalog']})]);}
-  async function act(task:()=>Promise<unknown>,message:string){setBusy(true);try{await task();await refresh();toast.success(message);}catch(e){toast.error(masterActionError(e));}finally{setBusy(false);}}
- async function create(e:FormEvent){e.preventDefault();await act(async()=>{const {error}=await supabase.rpc('provision_addressed_store',{store_name:name,store_slug:slug,admin_email:email.trim().toLowerCase(),contact_phone:phone,type_id:type,local_address:address});if(error)throw error;setName('');setAddress('');setEmail('');setPhone('');},'Tienda creada. El administrador obtiene acceso al confirmar su cuenta.');}
- async function save(e:FormEvent){e.preventDefault();if(!editing)return;const contact=editing;await act(async()=>{await updateContact({data:{storeId:contact.storeId,email:contact.email,phone:contact.phone}});setEditing(null);},'Contacto actualizado');}
- return <main className="mx-auto min-h-screen max-w-6xl px-4 py-10 md:px-8"><Button asChild variant="outline"><Link to="/perfil">Mi perfil</Link></Button><div className="mt-10 flex items-center gap-3"><Store className="h-8 w-8 shrink-0 text-primary"/><h1 className="font-display text-3xl">Panel maestro</h1></div><p className="mt-3 text-muted-foreground">{data.stores.length} tiendas</p><section className="mt-8 border-y border-primary/30 bg-secondary px-4 py-6 md:px-6" aria-labelledby="demo-title"><div className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-sm font-semibold uppercase text-primary">Tienda demo oficial</p><h2 id="demo-title" className="mt-1 font-display text-2xl">{demoStore.name}</h2></div><Button asChild className="h-auto min-h-10 max-w-full whitespace-normal py-3 text-left"><Link to="/tienda/$slug" params={{slug:demoStore.slug}} target="_blank" rel="noopener noreferrer"><ExternalLink className="shrink-0"/>Ver Tienda Demo (Segundo Paso)</Link></Button></div></section><section className="mt-8 border-y border-border py-8"><h2 className="text-xl font-semibold">Registrar tienda</h2><form onSubmit={create} className="mt-5 grid gap-4 md:grid-cols-2"><label className="space-y-1"><span>Nombre de la tienda</span><Input required maxLength={120} value={name} onChange={e=>setName(e.target.value)}/></label><label className="space-y-1"><span>Dirección del local</span><Input maxLength={500} autoComplete="street-address" placeholder="Ej.: Av. Providencia 1234, Local 5, Santiago" value={address} onChange={e=>setAddress(e.target.value)}/></label><label className="space-y-1 md:col-span-2"><span>Enlace de la tienda online</span><Input readOnly value={name.trim()?`/tienda/${slug}`:''}/></label><label className="space-y-1"><span>Correo del administrador</span><Input required type="email" value={email} onChange={e=>setEmail(e.target.value)}/></label><label className="space-y-1"><span>WhatsApp (código de país y número)</span><Input required pattern="[0-9]{8,15}" value={phone} onChange={e=>setPhone(e.target.value)}/></label><label className="space-y-1 md:col-span-2"><span>Tipo de tienda</span><select className="h-10 w-full rounded-md border border-input bg-background px-3" value={type} onChange={e=>setType(e.target.value)}>{data.types.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}</select><span className="block text-sm text-muted-foreground">Activa: {data.modules.filter(m=>readModules(data.types.find(t=>t.id===type)?.modules)[m.id]?.enabled).map(m=>m.label).join(', ')||'ningún módulo'}</span></label><Button disabled={busy} className="md:col-span-2"><Plus/>Crear tienda</Button></form></section>
 
-  <section className="mt-10"><h2 className="text-xl font-semibold">Tiendas</h2><div className="mt-5 divide-y divide-border">{data.stores.map(s=>{const administrator=data.assignments.find(a=>a.store_id===s.id)?.email??'';return <article key={s.id} className="py-6"><div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0 flex-1"><h3 className="break-words text-lg font-semibold">{s.name}</h3>{s.slug===demoStore.slug&&<p className="mt-1 text-sm font-semibold text-primary">Tienda demo oficial</p>}<p className="break-words text-sm text-muted-foreground">/tienda/{s.slug}</p>{s.address&&<p className="mt-1 break-words text-sm">Dirección del local: {s.address}</p>}<p className="mt-2 break-all text-sm">{administrator||'Sin administrador'}</p><p className="mt-1 text-sm text-muted-foreground">WhatsApp: +{s.whatsapp}</p><p className="mt-1 text-sm">Tipo: {data.types.find(t=>t.id===s.store_type)?.label??s.store_type}</p></div><label className="flex shrink-0 items-center gap-3 text-sm"><span>{s.admin_access_suspended?'Acceso suspendido':'Acceso activo'}</span><Switch aria-label={`Acceso administrador ${s.name}`} checked={!s.admin_access_suspended} disabled={busy} onCheckedChange={active=>{if(!active&&!window.confirm(`¿Suspender el acceso del administrador de ${s.name}? El catálogo público seguirá disponible.`))return;void act(()=>updateAccess({data:{storeId:s.id,suspended:!active}}),active?'Acceso activado':'Acceso suspendido');}}/></label></div><div className="mt-4 flex flex-wrap gap-2"><Button variant="outline" disabled={busy} onClick={()=>setMods({storeId:s.id,name:s.name,type:s.store_type,modules:readModules(s.modules)})}><Blocks/>Módulos</Button><Button variant="outline" disabled={busy} onClick={()=>setEditing({storeId:s.id,name:s.name,email:administrator,phone:s.whatsapp})}><Pencil/>Editar contacto</Button><Button variant="outline" disabled={busy||!administrator} onClick={()=>{if(window.confirm(`¿Enviar un enlace para restablecer la contraseña a ${administrator}?`))void act(()=>recovery({data:{storeId:s.id}}),'Solicitud enviada. Si la cuenta existe, recibirá el enlace por correo.');}}><Mail/>Restablecer clave</Button><Button asChild><Link to="/admin" search={{storeId:s.id}}><Settings/>Administrar tienda</Link></Button><Button asChild variant="outline"><Link to="/tienda/$slug" params={{slug:s.slug}}><ExternalLink/>Ver tienda</Link></Button></div></article>;})}</div></section>
- <Dialog open={Boolean(editing)} onOpenChange={open=>{if(!open&&!busy)setEditing(null);}}><DialogContent><DialogHeader><DialogTitle>Contacto · {editing?.name}</DialogTitle><DialogDescription>Al cambiar el correo, el administrador anterior pierde acceso a esta tienda. El nuevo debe tener una cuenta confirmada. El WhatsApp también se usará para los pedidos.</DialogDescription></DialogHeader>{editing&&<form onSubmit={save} className="space-y-4"><label className="block space-y-2"><span>Correo del administrador</span><Input type="email" required maxLength={254} value={editing.email} onChange={e=>setEditing({...editing,email:e.target.value})}/></label><label className="block space-y-2"><span>WhatsApp (código de país y número)</span><Input required pattern="[0-9]{8,15}" value={editing.phone} onChange={e=>setEditing({...editing,phone:e.target.value})}/></label><Button disabled={busy} className="w-full"><Save/>Guardar contacto</Button></form>}</DialogContent></Dialog>
- <Dialog open={Boolean(mods)} onOpenChange={open=>{if(!open&&!busy)setMods(null);}}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>Módulos · {mods?.name}</DialogTitle><DialogDescription>El emprendedor solo verá los módulos activos.</DialogDescription></DialogHeader>{mods&&<div className="space-y-4"><label className="block space-y-1"><span>Tipo de tienda</span><select className="h-10 w-full rounded-md border border-input bg-background px-3" value={mods.type} onChange={e=>{const t=data.types.find(x=>x.id===e.target.value);setMods({...mods,type:e.target.value,modules:readModules(t?.modules)});}}>{data.types.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}</select><span className="block text-sm text-muted-foreground">Cambiar el tipo aplica su plantilla de módulos.</span></label><div className="divide-y divide-border">{data.modules.map(m=><label key={m.id} className="flex items-center justify-between gap-4 py-3"><span><span className="block font-medium">{m.label}</span><span className="block text-sm text-muted-foreground">{m.description}</span></span><Switch aria-label={`Módulo ${m.label}`} checked={Boolean(mods.modules[m.id]?.enabled)} onCheckedChange={on=>setMods({...mods,modules:{...mods.modules,[m.id]:{...mods.modules[m.id],enabled:on}}})}/></label>)}</div><Button className="w-full" disabled={busy} onClick={()=>{const m=mods;void act(async()=>{const {error}=await supabase.rpc('master_set_store_modules',{target:m.storeId,type_id:m.type,module_config:m.modules});if(error)throw error;setMods(null);},'Módulos actualizados');}}><Save/>Guardar módulos</Button></div>}</DialogContent></Dialog>
- </main>;
+export const Route = createFileRoute('/_authenticated/master')({
+  head: () => pageMeta('Panel maestro', 'Registro, contactos y acceso de tiendas independientes.'),
+  loader: ({ context }) => context.queryClient.ensureQueryData(accountQuery),
+  component: Master,
+});
+
+function Master() {
+  const { data } = useSuspenseQuery(accountQuery);
+  return data.isMaster ? (
+    <MasterPanel />
+  ) : (
+    <main className="mx-auto max-w-4xl p-8">
+      <h1 className="font-display text-3xl">Acceso restringido</h1>
+      <Button asChild variant="link">
+        <Link to="/perfil">Volver a mi perfil</Link>
+      </Button>
+    </main>
+  );
+}
+
+function MasterPanel() {
+  const { data } = useSuspenseQuery(masterStoresQuery);
+  const cache = useQueryClient();
+  const updateContact = useServerFn(updateMasterContact);
+  const updateAccess = useServerFn(setMasterAccess);
+  const recovery = useServerFn(sendMasterRecovery);
+
+  // Form states for creating a new store
+  const [createOpen, setCreateOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [address, setAddress] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [type, setType] = useState('otro');
+  const slug = storefrontSlug(name, data.stores.map((s) => s.slug));
+
+  // Search & filter states
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<'todas' | 'activas' | 'inactivas'>('todas');
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+
+  // Edit states for existing stores
+  const [mods, setMods] = useState<{
+    storeId: string;
+    name: string;
+    type: string;
+    modules: ModuleConfig;
+  } | null>(null);
+  const [editing, setEditing] = useState<{
+    storeId: string;
+    name: string;
+    email: string;
+    phone: string;
+  } | null>(null);
+
+  async function refresh() {
+    await Promise.all([
+      cache.invalidateQueries({ queryKey: ['master-stores'] }),
+      cache.invalidateQueries({ queryKey: ['account'] }),
+      cache.invalidateQueries({ queryKey: ['admin-store'] }),
+      cache.invalidateQueries({ queryKey: ['catalog'] }),
+    ]);
+  }
+
+  async function act(task: () => Promise<unknown>, message: string) {
+    setBusy(true);
+    try {
+      await task();
+      await refresh();
+      toast.success(message);
+    } catch (e) {
+      toast.error(masterActionError(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function create(e: FormEvent) {
+    e.preventDefault();
+    await act(async () => {
+      const { error } = await supabase.rpc('provision_addressed_store', {
+        store_name: name,
+        store_slug: slug,
+        admin_email: email.trim().toLowerCase(),
+        contact_phone: phone,
+        type_id: type,
+        local_address: address,
+      });
+      if (error) throw error;
+      setName('');
+      setAddress('');
+      setEmail('');
+      setPhone('');
+      setCreateOpen(false);
+    }, 'Tienda creada. El administrador obtiene acceso al confirmar su cuenta.');
+  }
+
+  async function saveContact(e: FormEvent) {
+    e.preventDefault();
+    if (!editing) return;
+    const contact = editing;
+    await act(async () => {
+      await updateContact({
+        data: {
+          storeId: contact.storeId,
+          email: contact.email,
+          phone: contact.phone,
+        },
+      });
+      setEditing(null);
+    }, 'Contacto actualizado');
+  }
+
+  function copyLink(storeSlug: string) {
+    void navigator.clipboard.writeText(`${window.location.origin}/tienda/${storeSlug}`);
+    setCopiedSlug(storeSlug);
+    toast.success('Enlace de la tienda copiado');
+    setTimeout(() => setCopiedSlug(null), 2000);
+  }
+
+  // Derived KPI metrics
+  const totalStores = data.stores.length;
+  const activeStoresCount = data.stores.filter((s) => !s.admin_access_suspended).length;
+  const inactiveStoresCount = totalStores - activeStoresCount;
+  const demoStoresCount = data.stores.filter((s) => s.slug === demoStore.slug).length;
+  const totalOrders = (data as { totalOrders?: number }).totalOrders ?? 0;
+
+  // Filtered store list
+  const filteredStores = data.stores.filter((s) => {
+    const adminEmail = data.assignments.find((a) => a.store_id === s.id)?.email ?? '';
+    const q = search.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      s.name.toLowerCase().includes(q) ||
+      s.slug.toLowerCase().includes(q) ||
+      adminEmail.toLowerCase().includes(q) ||
+      s.whatsapp.includes(q);
+
+    if (!matchesSearch) return false;
+    if (filter === 'activas') return !s.admin_access_suspended;
+    if (filter === 'inactivas') return s.admin_access_suspended;
+    return true;
+  });
+
+  return (
+    <main className="mx-auto min-h-screen max-w-7xl px-4 py-8 md:px-8">
+      {/* Top Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-6">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Store className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="font-display text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                  Panel maestro
+                </h1>
+                <Badge variant="secondary" className="text-[11px] font-semibold">
+                  Operaciones SaaS
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Control central de tiendas, accesos de administradores y módulos activos.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <Button asChild variant="outline" size="sm" className="h-9">
+            <Link to="/perfil">
+              <User className="mr-1.5 h-4 w-4" />
+              Mi perfil
+            </Link>
+          </Button>
+          <Button onClick={() => setCreateOpen(true)} size="sm" className="h-9 gap-1.5 shadow-sm">
+            <Plus className="h-4 w-4" />
+            Nueva tienda
+          </Button>
+        </div>
+      </div>
+
+      {/* KPI Cards Grid */}
+      <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Métricas de la plataforma">
+        <Card className="border border-border/80 shadow-xs">
+          <CardContent className="flex items-center justify-between p-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Tiendas Activas
+              </p>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+                {activeStoresCount}
+              </h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                de {totalStores} registradas en el sistema
+              </p>
+            </div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <Store className="h-5 w-5" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border border-border/80 shadow-xs">
+          <CardContent className="flex items-center justify-between p-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Tiendas Demo
+              </p>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+                {demoStoresCount}
+              </h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {demoStore.name} (oficial)
+              </p>
+            </div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <Sparkles className="h-5 w-5" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border border-border/80 shadow-xs">
+          <CardContent className="flex items-center justify-between p-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Pedidos Totales
+              </p>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+                {totalOrders}
+              </h2>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Procesados vía WhatsApp
+              </p>
+            </div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+              <ShoppingBag className="h-5 w-5" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border border-border/80 shadow-xs">
+          <CardContent className="flex items-center justify-between p-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Estado del Sistema
+              </p>
+              <div className="mt-1 flex items-center gap-2">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+                </span>
+                <h2 className="text-2xl font-bold tracking-tight text-foreground">
+                  Operativo
+                </h2>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Supabase & RPCs en línea
+              </p>
+            </div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+          </CardContent>
+        </Card>
+      </section>
+
+      {/* Official Demo Highlight Banner */}
+      <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-primary/25 bg-secondary/60 p-4 md:p-5">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+            <Sparkles className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-primary">
+                Tienda demo oficial
+              </span>
+              <Badge variant="outline" className="text-[10px] uppercase font-semibold">
+                Vitrina activa
+              </Badge>
+            </div>
+            <h2 className="font-display text-lg font-semibold text-foreground">{demoStore.name}</h2>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild size="sm" variant="outline" className="bg-background">
+            <Link to="/tienda/$slug" params={{ slug: demoStore.slug }} target="_blank" rel="noopener noreferrer">
+              <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
+              Ver Vitrina Demo
+            </Link>
+          </Button>
+          <Button asChild size="sm">
+            <Link to="/admin" search={{ storeId: data.stores.find((s) => s.slug === demoStore.slug)?.id }}>
+              <Settings className="mr-1.5 h-3.5 w-3.5" />
+              Administrar Catálogo Demo
+            </Link>
+          </Button>
+        </div>
+      </section>
+
+      {/* Search, Filter Tabs and Table Section */}
+      <section className="mt-8 space-y-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <Tabs value={filter} onValueChange={(v) => setFilter(v as 'todas' | 'activas' | 'inactivas')} className="w-full sm:w-auto">
+            <TabsList className="grid w-full grid-cols-3 sm:w-auto">
+              <TabsTrigger value="todas">Todas ({totalStores})</TabsTrigger>
+              <TabsTrigger value="activas">Activas ({activeStoresCount})</TabsTrigger>
+              <TabsTrigger value="inactivas">Inactivas ({inactiveStoresCount})</TabsTrigger>
+            </TabsList>
+          </Tabs>
+
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por nombre, slug o email..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9 pr-8 h-9"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground"
+                aria-label="Limpiar búsqueda"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Professional Table */}
+        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-xs">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/40 hover:bg-muted/40">
+                <TableHead className="w-[32%] py-3.5 pl-6 font-semibold">Tienda</TableHead>
+                <TableHead className="w-[28%] font-semibold">Contacto & WhatsApp</TableHead>
+                <TableHead className="w-[16%] font-semibold">Tipo de tienda</TableHead>
+                <TableHead className="w-[12%] font-semibold">Acceso</TableHead>
+                <TableHead className="w-[12%] pr-6 text-right font-semibold">Acciones</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredStores.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={5} className="py-12 text-center text-muted-foreground">
+                    No se encontraron tiendas que coincidan con la búsqueda o filtro seleccionado.
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filteredStores.map((s) => {
+                  const administrator =
+                    data.assignments.find((a) => a.store_id === s.id)?.email ?? '';
+                  const typeLabel =
+                    data.types.find((t) => t.id === s.store_type)?.label ?? s.store_type;
+                  const isDemo = s.slug === demoStore.slug;
+
+                  return (
+                    <TableRow key={s.id} className="transition-colors hover:bg-muted/30">
+                      {/* Tienda Column */}
+                      <TableCell className="py-4 pl-6 align-top">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-semibold text-foreground">{s.name}</span>
+                            {isDemo && (
+                              <Badge
+                                variant="outline"
+                                className="border-primary/40 bg-primary/10 text-[10px] text-primary font-semibold"
+                              >
+                                Demo Oficial
+                              </Badge>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <span className="font-mono">/tienda/{s.slug}</span>
+                            <button
+                              type="button"
+                              onClick={() => copyLink(s.slug)}
+                              className="cursor-pointer text-muted-foreground transition hover:text-foreground"
+                              title="Copiar URL completa de la tienda"
+                            >
+                              {copiedSlug === s.slug ? (
+                                <Check className="h-3 w-3 text-emerald-500" />
+                              ) : (
+                                <Copy className="h-3 w-3" />
+                              )}
+                            </button>
+                          </div>
+                          {s.address && (
+                            <p className="line-clamp-1 max-w-xs text-xs text-muted-foreground">
+                              📍 {s.address}
+                            </p>
+                          )}
+                        </div>
+                      </TableCell>
+
+                      {/* Contacto Column */}
+                      <TableCell className="align-top">
+                        <div className="space-y-1 text-sm">
+                          <p className="font-medium text-foreground truncate max-w-xs">
+                            {administrator || (
+                              <span className="text-muted-foreground italic">Sin administrador</span>
+                            )}
+                          </p>
+                          {s.whatsapp && (
+                            <a
+                              href={`https://wa.me/${s.whatsapp}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition hover:text-emerald-600 dark:hover:text-emerald-400"
+                              title="Abrir conversación de WhatsApp"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5 text-emerald-500" />
+                              <span>+{s.whatsapp}</span>
+                            </a>
+                          )}
+                        </div>
+                      </TableCell>
+
+                      {/* Tipo de Tienda Column */}
+                      <TableCell className="align-top">
+                        <div className="space-y-1">
+                          <Badge variant="secondary" className="font-normal capitalize text-xs">
+                            {typeLabel}
+                          </Badge>
+                          <div className="text-[11px] text-muted-foreground">
+                            {Object.values(readModules(s.modules)).filter((m) => m?.enabled).length}{' '}
+                            módulos activos
+                          </div>
+                        </div>
+                      </TableCell>
+
+                      {/* Acceso Switch Column */}
+                      <TableCell className="align-top">
+                        <div className="flex items-center gap-2">
+                          <Switch
+                            aria-label={`Acceso administrador ${s.name}`}
+                            checked={!s.admin_access_suspended}
+                            disabled={busy}
+                            onCheckedChange={(active) => {
+                              if (
+                                !active &&
+                                !window.confirm(
+                                  `¿Suspender el acceso del administrador de ${s.name}? El catálogo público seguirá disponible.`
+                                )
+                              )
+                                return;
+                              void act(
+                                () => updateAccess({ data: { storeId: s.id, suspended: !active } }),
+                                active ? 'Acceso activado' : 'Acceso suspendido'
+                              );
+                            }}
+                          />
+                          <span
+                            className={`text-xs font-medium ${
+                              !s.admin_access_suspended
+                                ? 'text-emerald-600 dark:text-emerald-400'
+                                : 'text-amber-600 dark:text-amber-400'
+                            }`}
+                          >
+                            {!s.admin_access_suspended ? 'Activo' : 'Suspendido'}
+                          </span>
+                        </div>
+                      </TableCell>
+
+                      {/* Acciones Column */}
+                      <TableCell className="pr-6 text-right align-top">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <Button asChild size="sm" className="h-8 gap-1 shadow-xs">
+                            <Link to="/admin" search={{ storeId: s.id }}>
+                              <Settings className="h-3.5 w-3.5" />
+                              <span className="hidden lg:inline">Administrar</span>
+                            </Link>
+                          </Button>
+
+                          <Button
+                            asChild
+                            variant="outline"
+                            size="icon"
+                            className="h-8 w-8"
+                            title="Ver tienda online en pestaña nueva"
+                          >
+                            <Link
+                              to="/tienda/$slug"
+                              params={{ slug: s.slug }}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" />
+                            </Link>
+                          </Button>
+
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                title="Más opciones"
+                              >
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-48">
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  setMods({
+                                    storeId: s.id,
+                                    name: s.name,
+                                    type: s.store_type,
+                                    modules: readModules(s.modules),
+                                  })
+                                }
+                              >
+                                <Blocks className="mr-2 h-4 w-4" />
+                                <span>Módulos</span>
+                              </DropdownMenuItem>
+
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  setEditing({
+                                    storeId: s.id,
+                                    name: s.name,
+                                    email: administrator,
+                                    phone: s.whatsapp,
+                                  })
+                                }
+                              >
+                                <Pencil className="mr-2 h-4 w-4" />
+                                <span>Editar contacto</span>
+                              </DropdownMenuItem>
+
+                              <DropdownMenuSeparator />
+
+                              <DropdownMenuItem
+                                disabled={busy || !administrator}
+                                onClick={() => {
+                                  if (
+                                    window.confirm(
+                                      `¿Enviar un enlace para restablecer la contraseña a ${administrator}?`
+                                    )
+                                  )
+                                    void act(
+                                      () => recovery({ data: { storeId: s.id } }),
+                                      'Solicitud enviada. Si la cuenta existe, recibirá el enlace por correo.'
+                                    );
+                                }}
+                              >
+                                <Mail className="mr-2 h-4 w-4" />
+                                <span>Restablecer clave</span>
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </section>
+
+      {/* Drawer Lateral / Sheet para 'Registrar Tienda' */}
+      <Sheet open={createOpen} onOpenChange={setCreateOpen}>
+        <SheetContent side="right" className="w-full sm:max-w-lg overflow-y-auto">
+          <SheetHeader>
+            <div className="flex items-center gap-2 text-primary">
+              <Store className="h-5 w-5" />
+              <SheetTitle>Registrar nueva tienda</SheetTitle>
+            </div>
+            <SheetDescription>
+              Aprovisiona una nueva tienda independiente. Se generará automáticamente el enlace permanente.
+            </SheetDescription>
+          </SheetHeader>
+
+          <form onSubmit={create} className="mt-6 space-y-4">
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-foreground">Nombre de la tienda</label>
+              <Input
+                required
+                maxLength={120}
+                placeholder="Ej. Tienda Urbana"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-foreground">
+                Enlace permanente (Slug autogenerado)
+              </label>
+              <div className="relative">
+                <Input
+                  readOnly
+                  className="bg-muted font-mono text-sm"
+                  value={name.trim() ? `/tienda/${slug}` : '/tienda/...'}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Se calcula en tiempo real a partir del nombre y garantiza ser único.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-foreground">
+                Dirección del local (Opcional)
+              </label>
+              <Input
+                maxLength={500}
+                autoComplete="street-address"
+                placeholder="Ej.: Av. Providencia 1234, Local 5, Santiago"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-foreground">
+                Correo del administrador
+              </label>
+              <Input
+                required
+                type="email"
+                placeholder="admin@mitienda.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                El usuario obtendrá acceso automático a la tienda al confirmar su cuenta.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-foreground">
+                WhatsApp de ventas (con código de país)
+              </label>
+              <Input
+                required
+                pattern="[0-9]{8,15}"
+                placeholder="Ej. 56912345678"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium text-foreground">Tipo de tienda & plantilla</label>
+              <select
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                value={type}
+                onChange={(e) => setType(e.target.value)}
+              >
+                {data.types.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+              <span className="block text-xs text-muted-foreground">
+                Módulos iniciales:{' '}
+                {data.modules
+                  .filter((m) => readModules(data.types.find((t) => t.id === type)?.modules)[m.id]?.enabled)
+                  .map((m) => m.label)
+                  .join(', ') || 'ningún módulo'}
+              </span>
+            </div>
+
+            <div className="pt-4">
+              <Button disabled={busy} className="w-full gap-2">
+                <Plus className="h-4 w-4" />
+                {busy ? 'Creando tienda…' : 'Crear tienda'}
+              </Button>
+            </div>
+          </form>
+        </SheetContent>
+      </Sheet>
+
+      {/* Modal 'Editar Contacto' */}
+      <Dialog
+        open={Boolean(editing)}
+        onOpenChange={(open) => {
+          if (!open && !busy) setEditing(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Contacto · {editing?.name}</DialogTitle>
+            <DialogDescription>
+              Al cambiar el correo, el administrador anterior pierde acceso a esta tienda. El nuevo
+              debe tener una cuenta confirmada. El WhatsApp se usará para los pedidos.
+            </DialogDescription>
+          </DialogHeader>
+          {editing && (
+            <form onSubmit={saveContact} className="space-y-4">
+              <label className="block space-y-1.5 text-sm font-medium">
+                <span>Correo del administrador</span>
+                <Input
+                  type="email"
+                  required
+                  maxLength={254}
+                  value={editing.email}
+                  onChange={(e) => setEditing({ ...editing, email: e.target.value })}
+                />
+              </label>
+              <label className="block space-y-1.5 text-sm font-medium">
+                <span>WhatsApp (código de país y número)</span>
+                <Input
+                  required
+                  pattern="[0-9]{8,15}"
+                  value={editing.phone}
+                  onChange={(e) => setEditing({ ...editing, phone: e.target.value })}
+                />
+              </label>
+              <Button disabled={busy} className="w-full gap-2">
+                <Save className="h-4 w-4" />
+                Guardar contacto
+              </Button>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal 'Módulos' */}
+      <Dialog
+        open={Boolean(mods)}
+        onOpenChange={(open) => {
+          if (!open && !busy) setMods(null);
+        }}
+      >
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
+          <DialogHeader>
+            <div className="flex items-center gap-2">
+              <Blocks className="h-5 w-5 text-primary" />
+              <DialogTitle>Módulos · {mods?.name}</DialogTitle>
+            </div>
+            <DialogDescription>
+              Activa o desactiva funcionalidades para esta tienda. El emprendedor solo verá los módulos
+              habilitados.
+            </DialogDescription>
+          </DialogHeader>
+
+          {mods && (
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-sm font-medium text-foreground">Plantilla / Tipo de tienda</label>
+                <select
+                  className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  value={mods.type}
+                  onChange={(e) => {
+                    const t = data.types.find((x) => x.id === e.target.value);
+                    setMods({
+                      ...mods,
+                      type: e.target.value,
+                      modules: readModules(t?.modules),
+                    });
+                  }}
+                >
+                  {data.types.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-xs text-muted-foreground">
+                  Cambiar el tipo aplicará los módulos por defecto de esa categoría.
+                </p>
+              </div>
+
+              <div className="divide-y divide-border border-y border-border">
+                {data.modules.map((m) => (
+                  <label key={m.id} className="flex items-center justify-between gap-4 py-3 cursor-pointer">
+                    <span className="space-y-0.5">
+                      <span className="block text-sm font-medium text-foreground">{m.label}</span>
+                      <span className="block text-xs text-muted-foreground">{m.description}</span>
+                    </span>
+                    <Switch
+                      aria-label={`Módulo ${m.label}`}
+                      checked={Boolean(mods.modules[m.id]?.enabled)}
+                      onCheckedChange={(on) =>
+                        setMods({
+                          ...mods,
+                          modules: {
+                            ...mods.modules,
+                            [m.id]: { ...mods.modules[m.id], enabled: on },
+                          },
+                        })
+                      }
+                    />
+                  </label>
+                ))}
+              </div>
+
+              <Button
+                className="w-full gap-2"
+                disabled={busy}
+                onClick={() => {
+                  const m = mods;
+                  void act(async () => {
+                    const { error } = await supabase.rpc('master_set_store_modules', {
+                      target: m.storeId,
+                      type_id: m.type,
+                      module_config: m.modules,
+                    });
+                    if (error) throw error;
+                    setMods(null);
+                  }, 'Módulos actualizados');
+                }}
+              >
+                <Save className="h-4 w-4" />
+                Guardar módulos
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </main>
+  );
 }
