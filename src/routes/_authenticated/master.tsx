@@ -449,33 +449,30 @@ function MasterPanel() {
               <button
                 type="button"
                 onClick={() => setStatusFilter('todas')}
-                className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${
-                  statusFilter === 'todas'
-                    ? 'bg-background text-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${statusFilter === 'todas'
+                  ? 'bg-background text-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+                  }`}
               >
                 Todas
               </button>
               <button
                 type="button"
                 onClick={() => setStatusFilter('activas')}
-                className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${
-                  statusFilter === 'activas'
-                    ? 'bg-background text-emerald-600 dark:text-emerald-400 shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${statusFilter === 'activas'
+                  ? 'bg-background text-emerald-600 dark:text-emerald-400 shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+                  }`}
               >
                 Activas
               </button>
               <button
                 type="button"
                 onClick={() => setStatusFilter('inactivas')}
-                className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${
-                  statusFilter === 'inactivas'
-                    ? 'bg-background text-amber-600 dark:text-amber-400 shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${statusFilter === 'inactivas'
+                  ? 'bg-background text-amber-600 dark:text-amber-400 shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+                  }`}
               >
                 Inactivas
               </button>
@@ -628,11 +625,10 @@ function MasterPanel() {
                             }}
                           />
                           <span
-                            className={`text-xs font-semibold ${
-                              !s.admin_access_suspended
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-amber-600 dark:text-amber-400'
-                            }`}
+                            className={`text-xs font-semibold ${!s.admin_access_suspended
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-amber-600 dark:text-amber-400'
+                              }`}
                           >
                             {!s.admin_access_suspended ? 'Activo' : 'Suspendido'}
                           </span>
