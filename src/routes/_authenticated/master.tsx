@@ -20,7 +20,7 @@ import {
   ShoppingBag,
   Sparkles,
   User,
-  Layers,
+  Users,
 } from 'lucide-react';
 import { readModules, type ModuleConfig } from '@/lib/modules';
 import { toast } from 'sonner';
@@ -87,6 +87,16 @@ function Master() {
   );
 }
 
+// Helper to determine if a store is considered a Demo / Template showcase
+function isDemoStore(s: { slug: string; legacy_samples?: boolean; name?: string }) {
+  return (
+    s.slug === demoStore.slug ||
+    Boolean(s.legacy_samples) ||
+    s.slug.includes('demo') ||
+    (s.name ?? '').toLowerCase().includes('demo')
+  );
+}
+
 function MasterPanel() {
   const { data } = useSuspenseQuery(masterStoresQuery);
   const cache = useQueryClient();
@@ -106,8 +116,21 @@ function MasterPanel() {
 
   // Search & filter states
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<'todas' | 'activas' | 'inactivas'>('todas');
+  const [scope, setScope] = useState<'clientes' | 'demos' | 'todas'>('clientes');
+  const [statusFilter, setStatusFilter] = useState<'todas' | 'activas' | 'inactivas'>('todas');
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+
+  // Demo stores and featured selection
+  const demoStores = data.stores.filter(isDemoStore);
+  const [featuredDemoSlug, setFeaturedDemoSlug] = useState<string>(demoStore.slug);
+  const currentFeaturedDemo =
+    demoStores.find((s) => s.slug === featuredDemoSlug) ??
+    demoStores[0] ?? {
+      slug: demoStore.slug,
+      name: demoStore.name,
+      id: data.stores.find((s) => s.slug === demoStore.slug)?.id ?? '',
+      store_type: 'calzado_usado',
+    };
 
   // Edit states for existing stores
   const [mods, setMods] = useState<{
@@ -190,26 +213,30 @@ function MasterPanel() {
 
   // Derived KPI metrics
   const totalStores = data.stores.length;
+  const clientStores = data.stores.filter((s) => !isDemoStore(s));
   const activeStoresCount = data.stores.filter((s) => !s.admin_access_suspended).length;
-  const inactiveStoresCount = totalStores - activeStoresCount;
-  const demoStoresCount = data.stores.filter((s) => s.slug === demoStore.slug).length;
+  const demoStoresCount = demoStores.length;
   const totalOrders = (data as { totalOrders?: number }).totalOrders ?? 0;
 
-  // Filtered store list
+  // Filtered store list by scope + status + search
   const filteredStores = data.stores.filter((s) => {
+    const isDemo = isDemoStore(s);
+    if (scope === 'clientes' && isDemo) return false;
+    if (scope === 'demos' && !isDemo) return false;
+
+    if (statusFilter === 'activas' && s.admin_access_suspended) return false;
+    if (statusFilter === 'inactivas' && !s.admin_access_suspended) return false;
+
     const adminEmail = data.assignments.find((a) => a.store_id === s.id)?.email ?? '';
     const q = search.trim().toLowerCase();
-    const matchesSearch =
-      !q ||
+    if (!q) return true;
+
+    return (
       s.name.toLowerCase().includes(q) ||
       s.slug.toLowerCase().includes(q) ||
       adminEmail.toLowerCase().includes(q) ||
-      s.whatsapp.includes(q);
-
-    if (!matchesSearch) return false;
-    if (filter === 'activas') return !s.admin_access_suspended;
-    if (filter === 'inactivas') return s.admin_access_suspended;
-    return true;
+      s.whatsapp.includes(q)
+    );
   });
 
   return (
@@ -231,7 +258,7 @@ function MasterPanel() {
                 </Badge>
               </div>
               <p className="text-sm text-muted-foreground">
-                Control central de tiendas, accesos de administradores y módulos activos.
+                Control central de tiendas, accesos de administradores y vitrinas demo.
               </p>
             </div>
           </div>
@@ -276,13 +303,13 @@ function MasterPanel() {
           <CardContent className="flex items-center justify-between p-5">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Tiendas Demo
+                Vitrinas Demo
               </p>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
                 {demoStoresCount}
               </h2>
               <p className="mt-1 text-xs text-muted-foreground">
-                {demoStore.name} (oficial)
+                Plantillas activas de referencia
               </p>
             </div>
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
@@ -336,7 +363,7 @@ function MasterPanel() {
         </Card>
       </section>
 
-      {/* Official Demo Highlight Banner */}
+      {/* Official Demo Highlight Banner with Multi-Demo Switcher */}
       <section className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-primary/25 bg-secondary/60 p-4 md:p-5">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
@@ -345,60 +372,134 @@ function MasterPanel() {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-primary">
-                Tienda demo oficial
+                Vitrina Demo Activa
               </span>
               <Badge variant="outline" className="text-[10px] uppercase font-semibold">
-                Vitrina activa
+                {demoStores.length > 1 ? `${demoStores.length} vitrinas listas` : 'Oficial'}
               </Badge>
             </div>
-            <h2 className="font-display text-lg font-semibold text-foreground">{demoStore.name}</h2>
+
+            <div className="flex items-center gap-2 mt-0.5">
+              {demoStores.length > 1 ? (
+                <div className="flex items-center gap-2">
+                  <select
+                    value={currentFeaturedDemo.slug}
+                    onChange={(e) => setFeaturedDemoSlug(e.target.value)}
+                    className="font-display text-lg font-semibold bg-transparent border-b border-dashed border-primary/40 focus:outline-none cursor-pointer pr-2 text-foreground"
+                    aria-label="Seleccionar vitrina demo destacada"
+                  >
+                    {demoStores.map((d) => (
+                      <option key={d.slug} value={d.slug} className="bg-popover text-foreground text-sm font-sans">
+                        {d.name} ({data.types.find((t) => t.id === d.store_type)?.label ?? d.store_type})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <h2 className="font-display text-lg font-semibold text-foreground">{currentFeaturedDemo.name}</h2>
+              )}
+            </div>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild size="sm" variant="outline" className="bg-background">
-            <Link to="/tienda/$slug" params={{ slug: demoStore.slug }} target="_blank" rel="noopener noreferrer">
+            <Link to="/tienda/$slug" params={{ slug: currentFeaturedDemo.slug }} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
               Ver Vitrina Demo
             </Link>
           </Button>
-          <Button asChild size="sm">
-            <Link to="/admin" search={{ storeId: data.stores.find((s) => s.slug === demoStore.slug)?.id }}>
-              <Settings className="mr-1.5 h-3.5 w-3.5" />
-              Administrar Catálogo Demo
-            </Link>
-          </Button>
+          {currentFeaturedDemo.id && (
+            <Button asChild size="sm">
+              <Link to="/admin" search={{ storeId: currentFeaturedDemo.id }}>
+                <Settings className="mr-1.5 h-3.5 w-3.5" />
+                Administrar Demo
+              </Link>
+            </Button>
+          )}
         </div>
       </section>
 
-      {/* Search, Filter Tabs and Table Section */}
+      {/* Scope Tabs (Clientes vs Demos vs Todas) & Search Toolbar */}
       <section className="mt-8 space-y-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <Tabs value={filter} onValueChange={(v) => setFilter(v as 'todas' | 'activas' | 'inactivas')} className="w-full sm:w-auto">
-            <TabsList className="grid w-full grid-cols-3 sm:w-auto">
-              <TabsTrigger value="todas">Todas ({totalStores})</TabsTrigger>
-              <TabsTrigger value="activas">Activas ({activeStoresCount})</TabsTrigger>
-              <TabsTrigger value="inactivas">Inactivas ({inactiveStoresCount})</TabsTrigger>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          {/* Scope Selector: Clientes vs Demos vs Todas */}
+          <Tabs
+            value={scope}
+            onValueChange={(v) => setScope(v as 'clientes' | 'demos' | 'todas')}
+            className="w-full lg:w-auto"
+          >
+            <TabsList className="grid w-full grid-cols-3 lg:w-auto">
+              <TabsTrigger value="clientes" className="gap-1.5">
+                <Users className="h-4 w-4" />
+                Clientes ({clientStores.length})
+              </TabsTrigger>
+              <TabsTrigger value="demos" className="gap-1.5">
+                <Sparkles className="h-4 w-4" />
+                Vitrinas Demo ({demoStores.length})
+              </TabsTrigger>
+              <TabsTrigger value="todas">
+                Todas ({totalStores})
+              </TabsTrigger>
             </TabsList>
           </Tabs>
 
-          <div className="relative w-full sm:max-w-xs">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Buscar por nombre, slug o email..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 pr-8 h-9"
-            />
-            {search && (
+          {/* Secondary Filter (Activas / Inactivas) & Search Input */}
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-1.5 rounded-lg border border-border bg-muted/40 p-1 text-xs">
               <button
                 type="button"
-                onClick={() => setSearch('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground"
-                aria-label="Limpiar búsqueda"
+                onClick={() => setStatusFilter('todas')}
+                className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${
+                  statusFilter === 'todas'
+                    ? 'bg-background text-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
               >
-                ✕
+                Todas
               </button>
-            )}
+              <button
+                type="button"
+                onClick={() => setStatusFilter('activas')}
+                className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${
+                  statusFilter === 'activas'
+                    ? 'bg-background text-emerald-600 dark:text-emerald-400 shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Activas
+              </button>
+              <button
+                type="button"
+                onClick={() => setStatusFilter('inactivas')}
+                className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${
+                  statusFilter === 'inactivas'
+                    ? 'bg-background text-amber-600 dark:text-amber-400 shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                Inactivas
+              </button>
+            </div>
+
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Buscar por nombre, slug o email..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9 pr-8 h-9 text-sm"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground"
+                  aria-label="Limpiar búsqueda"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -418,7 +519,7 @@ function MasterPanel() {
               {filteredStores.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={5} className="py-12 text-center text-muted-foreground">
-                    No se encontraron tiendas que coincidan con la búsqueda o filtro seleccionado.
+                    No se encontraron tiendas en esta sección que coincidan con la búsqueda o filtro.
                   </TableCell>
                 </TableRow>
               ) : (
@@ -427,7 +528,7 @@ function MasterPanel() {
                     data.assignments.find((a) => a.store_id === s.id)?.email ?? '';
                   const typeLabel =
                     data.types.find((t) => t.id === s.store_type)?.label ?? s.store_type;
-                  const isDemo = s.slug === demoStore.slug;
+                  const isDemo = isDemoStore(s);
 
                   return (
                     <TableRow key={s.id} className="transition-colors hover:bg-muted/30">
@@ -439,9 +540,9 @@ function MasterPanel() {
                             {isDemo && (
                               <Badge
                                 variant="outline"
-                                className="border-primary/40 bg-primary/10 text-[10px] text-primary font-semibold"
+                                className="border-amber-500/40 bg-amber-500/10 text-[10px] text-amber-700 dark:text-amber-300 font-semibold"
                               >
-                                Demo Oficial
+                                {s.slug === demoStore.slug ? 'Demo Oficial' : 'Plantilla Demo'}
                               </Badge>
                             )}
                           </div>
@@ -504,13 +605,14 @@ function MasterPanel() {
                         </div>
                       </TableCell>
 
-                      {/* Acceso Switch Column */}
+                      {/* Acceso Switch Column - Emerald Green Active Toggle */}
                       <TableCell className="align-top">
                         <div className="flex items-center gap-2">
                           <Switch
                             aria-label={`Acceso administrador ${s.name}`}
                             checked={!s.admin_access_suspended}
                             disabled={busy}
+                            className="data-[state=checked]:bg-emerald-600 dark:data-[state=checked]:bg-emerald-500 focus-visible:ring-emerald-500"
                             onCheckedChange={(active) => {
                               if (
                                 !active &&
@@ -526,7 +628,7 @@ function MasterPanel() {
                             }}
                           />
                           <span
-                            className={`text-xs font-medium ${
+                            className={`text-xs font-semibold ${
                               !s.admin_access_suspended
                                 ? 'text-emerald-600 dark:text-emerald-400'
                                 : 'text-amber-600 dark:text-amber-400'
