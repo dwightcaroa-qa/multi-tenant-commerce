@@ -24,6 +24,7 @@ export interface Product {
   attributes?: Record<string, string>;
   created_at?: string;
   variant_id?: string;
+  selected_options?: Record<string, string>;
 }
 
 export const categories: { id: Category | "todo"; label: string }[] = [

@@ -4,14 +4,13 @@ import { Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { AccountLink } from '@/components/store/AccountLink';
 import { tenantCatalogQuery } from '@/lib/store.queries';
-import { useOrder } from '@/components/store/OrderDialog';
 import { Button } from "@/components/ui/button";
 import { CartDrawer } from "@/components/store/CartDrawer";
 import { formatCLP, type Category } from "@/lib/products";
 import { useCart, cartCount } from "@/stores/cart";
 import { designStyle } from "@/lib/design";
 import { isModuleOn, readModules } from "@/lib/modules";
-import { filterProducts, filterValues, isLowStock, productAvailable, variantsOf, type Filters, type Sort } from "@/lib/variants";
+import { filterProducts, filterValues, productAvailable, type Filters, type Sort } from "@/lib/variants";
 import hero from "@/assets/hero.jpg";
 
 export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
@@ -23,7 +22,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
   const [q, setQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { lines, add, setOpen } = useCart();
+  const { lines, setOpen } = useCart();
   useEffect(() => { useCart.getState().selectStore(catalog.store.id); }, [catalog.store.id]);
   const count = cartCount(lines.filter(l => l.product.store_id === catalog.store.id));
 
@@ -117,21 +116,16 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
           <p className="py-20 text-center text-muted-foreground">No hay productos en esta categoría por ahora.</p>
         ) : (
           <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
-            {list.map((p) => { const units = productAvailable(p); const choose = variantsOn && variantsOf(p).length > 0; return (
-              <article key={p.id} className="group">
-                <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
-                  <img src={p.image} alt={`${p.brand} ${p.model}`} loading="lazy" width={816} height={816} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                  {p.condition && <span className="absolute left-3 top-3 rounded-full bg-background/90 px-2.5 py-1 text-[11px] font-medium">{p.condition}</span>}
-                </div>
-                <p className="mt-3 text-xs uppercase tracking-wider text-muted-foreground">{p.brand}</p>
-                <h3 className="font-medium">{p.model}</h3>
-                <p className="text-sm text-muted-foreground">{choose ? variantsOf(p).map(v => v.label).join(' · ') : p.size}</p>{isLowStock(units) && <p className="text-xs font-semibold text-primary">Quedan pocas unidades</p>}
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  <span className="font-semibold">{formatCLP(p.price)}</span>
-                </div>
-                {choose ? <Button asChild={units > 0} disabled={units < 1} className="mt-3 w-full uppercase tracking-wider">{units > 0 ? <a href={`/tienda/${slug}/producto/${encodeURIComponent(p.id)}`}>Elegir opción</a> : 'Agotado'}</Button> : <>
-                <Button className="mt-3 w-full uppercase tracking-wider" disabled={!catalog.store.whatsapp || units < 1} onClick={() => useOrder.getState().show({ storeId: catalog.store.id, phone: catalog.store.whatsapp, slug, lines: [{ product: p, qty: 1 }] })}>{units < 1 ? 'Reservado' : 'Comprar'}</Button>
-                <Button variant="outline" disabled={units < 1} className="mt-2 w-full uppercase tracking-wider hover:bg-foreground hover:text-background" onClick={() => add(p)}>Agregar al carrito</Button></>}
+            {list.map((p) => { const units = productAvailable(p); return (
+              <article key={p.id} className="group min-w-0">
+                <a href={`/tienda/${slug}/producto/${encodeURIComponent(p.id)}`} className="block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Ver ${p.brand} ${p.model}`}>
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-muted">
+                    <img src={p.image} alt={`${p.brand} ${p.model}`} loading="lazy" width={816} height={1020} className="h-full w-full object-cover object-top transition-transform duration-500 motion-safe:group-hover:scale-105" />
+                    {(units < 1 || p.condition) && <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] break-words rounded bg-background/90 px-2 py-1 text-[11px] font-medium uppercase">{units < 1 ? 'Agotado' : p.condition}</span>}
+                  </div>
+                  <h3 className="mt-3 line-clamp-2 min-h-12 break-words text-base font-medium leading-6">{p.brand} {p.model}</h3>
+                  <p className="mt-1 font-semibold">{formatCLP(p.price)}</p>
+                </a>
               </article>
             ); })}
           </div>

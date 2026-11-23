@@ -12,7 +12,11 @@ export const productAvailable = (p: Product) => {
 export const isLowStock = (units: number) => units > 0 && units <= LOW_STOCK;
 /** A product line for one chosen variant: own price (if set) and label. */
 export const withVariant = (p: Product, v: Variant): Product => ({ ...p, variant_id: v.id, size: v.label, price: v.price ?? p.price });
-export const lineKey = (p: Pick<Product, 'id' | 'variant_id'>) => (p.variant_id ? `${p.id}:${p.variant_id}` : p.id);
+export const lineKey = (p: Pick<Product, 'id' | 'variant_id' | 'selected_options'>) => {
+  const base = p.variant_id ? `${p.id}:${p.variant_id}` : p.id;
+  const options = Object.entries(p.selected_options ?? {}).sort(([a], [b]) => a.localeCompare(b));
+  return options.length ? `${base}:${JSON.stringify(options)}` : base;
+};
 
 export type Filters = { min?: number | undefined; max?: number | undefined; options: Record<string, string>; attributes: Record<string, string> };
 export type Sort = 'nuevos' | 'precio-asc' | 'precio-desc';
