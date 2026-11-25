@@ -24,8 +24,8 @@ export const getCatalog = createServerFn({ method: 'GET' })
         return fetch(input, { ...init, headers });
       } },
     });
-    const { data: found, error } = await client.rpc('get_public_store', { store_slug: data.slug });
-    const store = Array.isArray(found) ? found[0] : found;
+    const { data: storeRows, error } = await client.rpc('get_public_store', { store_slug: data.slug });
+    const store = storeRows?.[0];
     if (error || !store) throw new Error('Tienda no disponible.');
     const [rows, categories] = await Promise.all([
       client.from('store_products').select('*').eq('store_id', store.id),
@@ -85,14 +85,15 @@ export const getAdminStore = createServerFn({ method: 'GET' }).middleware([requi
 export const getMasterStores = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const permission = await context.supabase.rpc('is_master');
   if (permission.error || !permission.data) throw new Error('Acceso restringido.');
-  const [stores, assignments, types, modules] = await Promise.all([
+  const [stores, assignments, types, modules, ordersCount] = await Promise.all([
     context.supabase.from('stores').select('id,name,slug,address,created_at,whatsapp,admin_access_suspended,store_type,modules').order('created_at', { ascending: false }),
     context.supabase.from('store_admin_assignments').select('store_id,email'),
     context.supabase.from('store_types').select('id,label,modules').order('sort'),
     context.supabase.from('platform_modules').select('id,label,description').order('sort'),
+    context.supabase.from('store_orders').select('id', { count: 'exact', head: true }),
   ]);
   if (stores.error || assignments.error || types.error || modules.error) throw new Error('No se pudieron cargar las tiendas.');
-  return { stores: stores.data ?? [], assignments: assignments.data ?? [], types: types.data ?? [], modules: modules.data ?? [] };
+  return { stores: stores.data ?? [], assignments: assignments.data ?? [], types: types.data ?? [], modules: modules.data ?? [], totalOrders: ordersCount.count ?? 0 };
 });
 
 export const updateMasterContact = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])

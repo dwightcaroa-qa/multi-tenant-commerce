@@ -12,23 +12,42 @@ function Reset() {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    const hashRecovery = new URLSearchParams(window.location.hash.slice(1)).get('type') === 'recovery';
+    const hash = window.location.hash.slice(1);
+    const hashParams = new URLSearchParams(hash);
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashRecovery = hashParams.get('type') === 'recovery' || searchParams.get('type') === 'recovery';
     if (hashRecovery) sessionStorage.setItem('password-recovery', 'active');
+
+    const code = searchParams.get('code');
+    if (code) {
+      void supabase.auth.exchangeCodeForSession(code).then(({ data, error }) => {
+        if (!error && data.user) {
+          sessionStorage.setItem('password-recovery', 'active');
+          setRecovery(true);
+        }
+      });
+    }
+
     void supabase.auth.getUser().then(({ data }) => {
       setRecovery(Boolean(data.user) && (hashRecovery || sessionStorage.getItem('password-recovery') === 'active'));
     });
   }, []);
   async function submit(event: FormEvent) {
-    event.preventDefault(); setBusy(true);
+    event.preventDefault(); setBusy(true); setMessage('');
     try {
-      if (!recovery) throw new Error('Enlace inválido');
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        throw new Error('La sesión de recuperación no se detectó o expiró. Por favor solicita un enlace nuevo.');
+      }
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
       sessionStorage.removeItem('password-recovery');
-      setMessage('Contraseña actualizada. Puedes usarla también en otro teléfono.');
+      setMessage('¡Contraseña actualizada con éxito! Ya puedes iniciar sesión.');
       setRecovery(false);
-    } catch { setMessage('No se pudo cambiar la contraseña. Solicita un enlace nuevo.'); }
-    finally { setBusy(false); }
+    } catch (err: unknown) {
+      console.error('[reset-password error]:', err);
+      setMessage(err instanceof Error ? err.message : 'No se pudo cambiar la contraseña. Solicita un enlace nuevo.');
+    } finally { setBusy(false); }
   }
   return <main className="mx-auto max-w-md px-6 py-20"><h1 className="font-display text-3xl">Cambiar contraseña</h1>
     {recovery ? <form onSubmit={submit} className="mt-8 space-y-4"><label className="block space-y-2"><span>Nueva contraseña</span><Input type="password" required minLength={8} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" /></label><Button disabled={busy}>Guardar contraseña</Button></form> : <p className="mt-6">Abre el enlace de recuperación que recibiste por correo.</p>}
