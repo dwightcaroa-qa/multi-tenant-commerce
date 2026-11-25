@@ -106,6 +106,13 @@
       "when": 1795180535416,
       "tag": "0014_restrict_tenant_private_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1795298212719,
+      "tag": "0015_restrict_has_role_to_self",
+      "breakpoints": true
     }
   ]
 }

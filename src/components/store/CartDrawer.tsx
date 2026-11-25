@@ -6,13 +6,16 @@ import { formatCLP } from "@/lib/products";
 import { useOrder } from '@/components/store/OrderDialog';
 import { tenantCatalogQuery } from '@/lib/store.queries';
 import { useQuery } from '@tanstack/react-query';
-import { lineKey, variantsOf, withVariant } from '@/lib/variants';
+import { lineKey } from '@/lib/variants';
+import { refreshCartProduct, selectionDetails } from '@/lib/product-options';
+import { readModules } from '@/lib/modules';
 
 export function CartDrawer({ slug = 'segundo-paso' }: { slug?: string }) {
   const { lines: storedLines, open, setOpen, setQty } = useCart();
   const { data } = useQuery(tenantCatalogQuery(slug));
   const catalog = data?.products ?? [];
-  const lines = storedLines.filter(line => line.product.store_id === data?.store.id).flatMap(line => { const product = catalog.find(p => p.id === line.product.id); if (!product) return []; if (!line.product.variant_id) return [{ ...line, product }]; const v = variantsOf(product).find(x => x.id === line.product.variant_id); return v ? [{ ...line, product: withVariant(product, v) }] : []; });
+  const axes = readModules(data?.store.modules)['variantes']?.axes ?? [];
+  const lines = storedLines.filter(line => line.product.store_id === data?.store.id).flatMap(line => { const current = catalog.find(p => p.id === line.product.id); if (!current) return []; const product = refreshCartProduct(current, line.product, axes); return product ? [{ ...line, product }] : []; });
   const count = cartCount(lines);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -31,11 +34,11 @@ export function CartDrawer({ slug = 'segundo-paso' }: { slug?: string }) {
             <div className="flex-1 space-y-4 overflow-y-auto px-4">
               {lines.map(({ product: p, qty }) => (
                 <div key={lineKey(p)} className="flex gap-3 border-b border-border pb-4">
-                  <img src={p.image} alt={p.model} className="h-20 w-20 rounded-md bg-muted object-cover" />
-                  <div className="flex-1">
+                  <img src={p.image} alt={p.model} className="h-20 w-16 shrink-0 rounded-md bg-muted object-cover object-top" />
+                  <div className="min-w-0 flex-1 break-words">
                     <p className="text-xs uppercase tracking-wider text-muted-foreground">{p.brand}</p>
                     <p className="font-medium">{p.model}</p>
-                    <p className="text-sm text-muted-foreground">{p.size}</p>
+                    <p className="text-sm text-muted-foreground">{selectionDetails(p)}</p>
                     <div className="mt-2 flex items-center gap-2">
                       <Button size="icon" variant="outline" className="h-7 w-7" onClick={() => setQty(lineKey(p), qty - 1)} aria-label="Restar"><Minus className="h-3 w-3" /></Button>
                       <span className="w-6 text-center text-sm">{qty}</span>
