@@ -157,10 +157,10 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
     const loadPrivatePreviews = async () => {
       const [logo, banner] = await Promise.all([
         data.store.logo_path
-          ? supabase.storage.from("store-images").createSignedUrl(data.store.logo_path, 3600)
+          ? supabase.storage.from("store-images").createSignedUrl(data.store.logo_path, 300)
           : Promise.resolve({ data: null, error: null }),
         design.heroImage && !design.heroImage.startsWith("http")
-          ? supabase.storage.from("store-images").createSignedUrl(design.heroImage, 3600)
+          ? supabase.storage.from("store-images").createSignedUrl(design.heroImage, 300)
           : Promise.resolve({ data: null, error: null }),
       ]);
       if (!active) return;
@@ -191,7 +191,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
         ),
       ];
       const signed = paths.length
-        ? await supabase.storage.from("store-images").createSignedUrls(paths, 3600)
+        ? await supabase.storage.from("store-images").createSignedUrls(paths, 300)
         : { data: [], error: null };
       if (!active) return;
       if (signed.error) {
@@ -379,7 +379,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
         (path) => !path.startsWith("/") && !path.startsWith("http"),
       );
       const signed = privatePaths.length
-        ? await supabase.storage.from("store-images").createSignedUrls(privatePaths, 3600)
+        ? await supabase.storage.from("store-images").createSignedUrls(privatePaths, 300)
         : { data: [], error: null };
       if (signed.error) {
         toast.error("No se pudieron cargar las fotos del producto.");
