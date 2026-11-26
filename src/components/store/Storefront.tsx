@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { AccountLink } from '@/components/store/AccountLink';
 import { tenantCatalogQuery } from '@/lib/store.queries';
 import { Button } from "@/components/ui/button";
 import { CartDrawer } from "@/components/store/CartDrawer";
@@ -24,7 +23,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { lines, setOpen } = useCart();
   useEffect(() => { useCart.getState().selectStore(catalog.store.id); }, [catalog.store.id]);
-  const count = cartCount(lines.filter(l => l.product.store_id === catalog.store.id));
+  const count = cartCount(lines.filter((l: (typeof lines)[number]) => l.product.store_id === catalog.store.id));
 
   const mods = catalog.store.modules;
   const filtersOn = isModuleOn(mods, 'filtros');
@@ -59,7 +58,6 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
           </nav>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" onClick={() => setSearchOpen(!searchOpen)} aria-label="Buscar"><Search className="h-5 w-5" /></Button>
-            <AccountLink />
             <Button variant="ghost" size="icon" className="relative" onClick={() => setOpen(true)} aria-label="Carrito">
               <ShoppingBag className="h-5 w-5" />
               {count > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">{count}</span>}
