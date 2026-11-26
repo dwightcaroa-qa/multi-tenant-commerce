@@ -1,3 +1,4 @@
+import "./lib/goide-scroll-top";
 import { QueryClient, dehydrate, hydrate } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";

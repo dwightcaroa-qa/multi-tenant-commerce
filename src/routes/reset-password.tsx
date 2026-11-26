@@ -50,7 +50,7 @@ function Reset() {
     } finally { setBusy(false); }
   }
   return <main className="mx-auto max-w-md px-6 py-20"><h1 className="font-display text-3xl">Cambiar contraseña</h1>
-    {recovery ? <form onSubmit={submit} className="mt-8 space-y-4"><label className="block space-y-2"><span>Nueva contraseña</span><Input type="password" required minLength={8} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" /></label><Button disabled={busy}>Guardar contraseña</Button></form> : <p className="mt-6">Abre el enlace de recuperación que recibiste por correo.</p>}
+    {recovery ? <form onSubmit={submit} className="mt-8 space-y-4"><label className="block space-y-2"><span>Nueva contraseña</span><Input type="password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" className="text-base" /></label><Button disabled={busy}>Guardar contraseña</Button></form> : <p className="mt-6">Abre el enlace de recuperación que recibiste por correo.</p>}
     <p role="status" className="mt-4">{message}</p><Button asChild variant="link"><Link to="/auth">Iniciar sesión</Link></Button>
   </main>;
 }
