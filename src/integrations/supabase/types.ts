@@ -500,6 +500,16 @@ export type Database = {
         }
         Returns: Json
       }
+      public_store_directory: {
+        Args: never
+        Returns: {
+          id: string
+          logo_path: string
+          name: string
+          slug: string
+          store_type: string
+        }[]
+      }
       get_public_store: {
         Args: { store_slug: string }
         Returns: {

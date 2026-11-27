@@ -9,6 +9,25 @@ import type { Database } from '@/integrations/supabase/types';
 import type { Product } from './products';
 import { masterContactSchema, masterAccessSchema } from './master.schemas';
 
+export const getStoreDirectory = createServerFn({ method: 'GET' })
+  .handler(async () => {
+    const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
+    const url = process.env['SUPABASE_URL'];
+    if (!key || !url) throw new Error('No se pudo conectar con las tiendas.');
+    const client = createClient<Database>(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: (input, init) => {
+        const headers = new Headers(init?.headers);
+        if (key.startsWith('sb_') && headers.get('Authorization') === `Bearer ${key}`) headers.delete('Authorization');
+        headers.set('apikey', key);
+        return fetch(input, { ...init, headers });
+      } },
+    });
+    const { data: rows, error } = await client.rpc('public_store_directory');
+    if (error) throw new Error('No se pudieron cargar las tiendas.');
+    return rows ?? [];
+  });
+
 export const getCatalog = createServerFn({ method: 'GET' })
   .inputValidator((input: { slug?: string } = {}) => z.object({ slug: z.string().max(80).default('segundo-paso') }).parse(input))
   .handler(async ({ data }) => {
