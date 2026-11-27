@@ -1,5 +1,4 @@
 import { createServerFn } from '@tanstack/react-start';
-import { getRequest, getRequestHeader } from '@tanstack/react-start/server';
 import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
@@ -138,11 +137,8 @@ export const sendMasterRecovery = createServerFn({ method: 'POST' }).middleware(
     if (permission.error || !permission.data) throw new Error('Acceso restringido.');
     const assignment = await context.supabase.from('store_admin_assignments').select('email').eq('store_id', data.storeId).single();
     if (assignment.error || !assignment.data) throw new Error('La tienda no tiene un administrador asignado.');
-    const fixedSite = (process.env['SITE_URL'] ?? 'https://clikshopp.lovable.app').replace(/\/+$/, '');
-    const allowed = new Set([fixedSite, 'https://clikshopp.lovable.app']);
-    const requested = getRequestHeader('origin') ?? new URL(getRequest().url).origin;
-    const origin = allowed.has(requested) || /^https:\/\/[a-z0-9-]+\.lovable\.app$/.test(requested) && requested.endsWith('.lovable.app') && new URL(getRequest().url).origin === requested ? requested : fixedSite;
-    const result = await context.supabase.auth.resetPasswordForEmail(assignment.data.email, { redirectTo: `${origin}/reset-password` });
+    const siteUrl = 'https://clikshopp.lovable.app';
+    const result = await context.supabase.auth.resetPasswordForEmail(assignment.data.email, { redirectTo: `${siteUrl}/reset-password` });
     if (result.error) throw new Error('No se pudo enviar el enlace. Inténtalo más tarde.');
     return { ok: true };
   });
