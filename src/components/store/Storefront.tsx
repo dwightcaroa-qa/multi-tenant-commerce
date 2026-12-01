@@ -5,6 +5,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { tenantCatalogQuery } from '@/lib/store.queries';
 import { Button } from "@/components/ui/button";
 import { CartDrawer } from "@/components/store/CartDrawer";
+import { AccountLink } from "@/components/store/AccountLink";
 import { formatCLP, type Category } from "@/lib/products";
 import { useCart, cartCount } from "@/stores/cart";
 import { designStyle } from "@/lib/design";
@@ -58,6 +59,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
           </nav>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" onClick={() => setSearchOpen(!searchOpen)} aria-label="Buscar"><Search className="h-5 w-5" /></Button>
+            <AccountLink />
             <Button variant="ghost" size="icon" className="relative" onClick={() => setOpen(true)} aria-label="Carrito">
               <ShoppingBag className="h-5 w-5" />
               {count > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">{count}</span>}

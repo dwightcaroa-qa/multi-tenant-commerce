@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState, type FormEvent } from 'react';
+import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
@@ -7,8 +8,16 @@ import { lovable } from '@/integrations/lovable';
 import '@lovable.dev/cloud-auth-js/styles.css';
 import { useIdentity } from '@/components/store/IdentityProvider';
 import { pageMeta } from '@/lib/page-meta';
+import { publicStorefrontOrigin } from '@/lib/store-address';
 
-export const Route = createFileRoute('/auth')({ head: () => pageMeta('Tu cuenta', 'Accede a tu perfil y a las tiendas asignadas.'), component: Auth });
+const POST_AUTH_KEY = 'post-auth-redirect';
+const authSearchSchema = z.object({ redirect: z.enum(['/admin', '/perfil']).optional() });
+
+export const Route = createFileRoute('/auth')({
+  validateSearch: authSearchSchema,
+  head: () => pageMeta('Tu cuenta', 'Accede a tu perfil y a las tiendas asignadas.'),
+  component: Auth,
+});
 
 function Auth() {
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
@@ -17,24 +26,36 @@ function Auth() {
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const { redirect } = Route.useSearch();
   const user = useIdentity();
   const navigate = useNavigate();
-  useEffect(() => { if (user) void navigate({ to: '/perfil', replace: true }); }, [user, navigate]);
+  const consumeTarget = (): '/admin' | '/perfil' => {
+    const saved = sessionStorage.getItem(POST_AUTH_KEY);
+    if (saved === '/admin' || saved === '/perfil') {
+      sessionStorage.removeItem(POST_AUTH_KEY);
+      return saved;
+    }
+    return redirect ?? '/perfil';
+  };
+  useEffect(() => {
+    if (user) void navigate({ to: consumeTarget(), replace: true });
+  }, [user, navigate, redirect]);
   async function submit(event: FormEvent) {
     event.preventDefault(); setBusy(true); setMessage('');
     try {
+      const publicOrigin = publicStorefrontOrigin(window.location.origin);
       if (mode === 'forgot') {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${publicOrigin}/reset-password` });
         if (error) throw error;
         setMessage('Si existe una cuenta con ese correo, recibirás un enlace para cambiar tu contraseña.');
       } else if (mode === 'signup') {
-        const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { display_name: name } } });
+        const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${publicOrigin}/auth?redirect=/admin`, data: { display_name: name } } });
         if (error) throw error;
         setMessage('Revisa tu correo y confirma tu cuenta antes de iniciar sesión.');
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        await navigate({ to: '/perfil' });
+        await navigate({ to: consumeTarget(), replace: true });
       }
     } catch { setMessage(mode === 'login' ? 'Revisa tu correo y contraseña. Si creaste tu cuenta con Google o Lovable, usa ese botón o «Olvidé mi contraseña» para crear una clave.' : 'No pudimos completar la solicitud. Inténtalo nuevamente.'); }
     finally { setBusy(false); }
@@ -42,15 +63,17 @@ function Auth() {
   async function social(provider: 'google' | 'lovable') {
     setBusy(true); setMessage('');
     try {
+      if (redirect) sessionStorage.setItem(POST_AUTH_KEY, redirect);
       const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/auth` });
       if (result.error) throw result.error;
-      if (!result.redirected) await navigate({ to: '/perfil' });
+      if (!result.redirected) await navigate({ to: consumeTarget(), replace: true });
     } catch { setMessage('No pudimos iniciar sesión. Inténtalo nuevamente.'); }
     finally { setBusy(false); }
   }
   return <main className="mx-auto min-h-screen max-w-md px-6 py-12">
     <Link to="/" className="font-display text-2xl uppercase">Tiendas</Link>
     <h1 className="mt-12 font-display text-3xl uppercase">{mode === 'signup' ? 'Crear cuenta' : mode === 'forgot' ? 'Recuperar contraseña' : 'Iniciar sesión'}</h1>
+    {redirect === '/admin' && <p className="mt-2 text-sm text-muted-foreground">Ingresa o crea tu cuenta con el correo asignado a tu tienda para administrarla.</p>}
     <form onSubmit={submit} className="mt-8 space-y-5">
       {mode === 'signup' && <label className="block space-y-2"><span>Nombre</span><Input value={name} onChange={e => setName(e.target.value)} required autoComplete="name" /></label>}
       <label className="block space-y-2"><span>Correo electrónico</span><Input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" /></label>

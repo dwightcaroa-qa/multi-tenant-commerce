@@ -43,7 +43,16 @@ function Profile() {
       <div className="flex items-center gap-5"><div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted">{preview ? <img src={preview} alt="Tu foto de perfil" className="h-full w-full object-cover" /> : <User className="h-10 w-10 text-muted-foreground" />}</div><Button asChild variant="outline"><label className="cursor-pointer"><Camera />Cambiar foto<input aria-label="Foto de perfil" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={e => setPhoto(e.target.files?.[0] ?? null)} /></label></Button></div>
       <label className="block space-y-2"><span>Nombre</span><Input value={name} onChange={e => setName(e.target.value)} required /></label><Button disabled={busy}>{busy ? 'Guardando…' : 'Guardar perfil'}</Button>
     </form>
-    {data.isAdmin && <div className="mt-12 border-t border-border pt-8"><Button asChild size="lg"><Link to="/admin"><Settings />Administrar tienda</Link></Button></div>}
+    {data.isAdmin && <div className="mt-12 space-y-3 border-t border-border pt-8">
+      <h2 className="font-display text-xl uppercase">{data.stores.length === 1 ? 'Tu tienda asignada' : 'Tus tiendas asignadas'}</h2>
+      <div className="flex flex-wrap gap-3">
+        {data.stores.map(s => (
+          <Button key={s.id} asChild size="lg">
+            <Link to="/admin" search={{ storeId: s.id }}><Settings />Administrar {s.name}</Link>
+          </Button>
+        ))}
+      </div>
+    </div>}
     {data.isMaster && <div className="mt-6"><Button asChild variant="outline" size="lg"><Link to="/master"><Settings />Panel maestro</Link></Button></div>}
   </main>;
 }

@@ -5,6 +5,7 @@ import { ArrowRight, Search, Store } from 'lucide-react';
 import { storeDirectoryQuery } from '@/lib/store.queries';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { AccountLink } from '@/components/store/AccountLink';
 
 export function StoreDirectory() {
   const { data: stores } = useSuspenseQuery(storeDirectoryQuery);
@@ -19,9 +20,12 @@ export function StoreDirectory() {
           <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Directorio</p>
           <h1 className="mt-2 break-words font-display text-3xl uppercase md:text-4xl">Tiendas disponibles</h1>
         </div>
-        <div className="relative w-full md:max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar tienda…" aria-label="Buscar tienda" className="pl-9 text-base" />
+        <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">
+          <div className="relative min-w-0 flex-1 md:w-72 md:flex-none">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar tienda…" aria-label="Buscar tienda" className="pl-9 text-base" />
+          </div>
+          <AccountLink showLabel />
         </div>
       </div>
 

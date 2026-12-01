@@ -65,7 +65,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { pageMeta } from '@/lib/page-meta';
 import { demoStore } from '@/lib/demo-store';
 import { masterActionError } from '@/lib/master-errors';
-import { PUBLISHED_STOREFRONT_ORIGIN, publicStorefrontOrigin, storefrontSlug, storefrontUrl } from '@/lib/store-address';
+import { PUBLISHED_STOREFRONT_ORIGIN, adminAccessUrl, publicStorefrontOrigin, storefrontSlug, storefrontUrl } from '@/lib/store-address';
 
 export const Route = createFileRoute('/_authenticated/master')({
   head: () => pageMeta('Panel maestro', 'Registro, contactos y acceso de tiendas independientes.'),
@@ -210,6 +210,14 @@ function MasterPanel() {
     toast.success('Enlace de la tienda copiado');
     setTimeout(() => setCopiedSlug(null), 2000);
   }
+  function copyAdminAccess(administrator?: string) {
+    void navigator.clipboard.writeText(adminAccessUrl(window.location.origin));
+    toast.success(
+      administrator
+        ? `Enlace de acceso copiado para ${administrator}`
+        : 'Enlace de acceso para administradores copiado'
+    );
+  }
   const [publicOrigin, setPublicOrigin] = useState(PUBLISHED_STOREFRONT_ORIGIN);
   useEffect(() => {
     setPublicOrigin(publicStorefrontOrigin(window.location.origin));
@@ -269,6 +277,10 @@ function MasterPanel() {
         </div>
 
         <div className="flex items-center gap-2.5">
+          <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={() => copyAdminAccess()}>
+            <Copy className="h-4 w-4" />
+            Enlace acceso tiendas
+          </Button>
           <Button asChild variant="outline" size="sm" className="h-9">
             <Link to="/perfil">
               <User className="mr-1.5 h-4 w-4" />
@@ -706,6 +718,13 @@ function MasterPanel() {
                               </DropdownMenuItem>
 
                               <DropdownMenuSeparator />
+
+                              <DropdownMenuItem
+                                onClick={() => copyAdminAccess(administrator)}
+                              >
+                                <Copy className="mr-2 h-4 w-4" />
+                                <span>Copiar acceso admin</span>
+                              </DropdownMenuItem>
 
                               <DropdownMenuItem
                                 disabled={busy || !administrator}
