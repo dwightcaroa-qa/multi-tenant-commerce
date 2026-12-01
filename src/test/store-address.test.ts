@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { storefrontSlug, storefrontUrl } from '@/lib/store-address';
+import { PUBLISHED_STOREFRONT_ORIGIN, publicStorefrontOrigin, storefrontSlug, storefrontUrl } from '@/lib/store-address';
 
 describe('Store address and generated storefront link', () => {
-  it('shares the full independent tenant URL on the current host', () => {
-    expect(storefrontUrl('https://clikshopp.lovable.app/', 'mi-tienda-urban')).toBe('https://clikshopp.lovable.app/tienda/mi-tienda-urban');
+  it('uses the public published origin when opened on a private preview or local host', () => {
+    expect(storefrontUrl('https://id-preview--1f574f5b-ed49-4059-95b3-f9b9393b0be5.lovable.app', 'keishop')).toBe(`${PUBLISHED_STOREFRONT_ORIGIN}/tienda/keishop`);
+    expect(storefrontUrl('https://preview--1f574f5b.lovable.app', 'santiago')).toBe(`${PUBLISHED_STOREFRONT_ORIGIN}/tienda/santiago`);
+    expect(storefrontUrl('https://1f574f5b.lovableproject.com', 'segundo-paso')).toBe(`${PUBLISHED_STOREFRONT_ORIGIN}/tienda/segundo-paso`);
+    expect(storefrontUrl('http://localhost:8080', 'keishop')).toBe(`${PUBLISHED_STOREFRONT_ORIGIN}/tienda/keishop`);
+  });
+  it('preserves the published host and custom production domains', () => {
+    expect(publicStorefrontOrigin('https://shopeeclik.lovable.app')).toBe('https://shopeeclik.lovable.app');
+    expect(storefrontUrl('https://mitienda.cl/', 'mi-tienda-urban')).toBe('https://mitienda.cl/tienda/mi-tienda-urban');
   });
   it('generates a valid link from a normal store name with accents and spaces', () => {
     expect(storefrontSlug('Calzados Ñandú & Más')).toBe('calzados-nandu-mas');

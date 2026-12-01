@@ -7,6 +7,7 @@ import { mergeCatalog } from './catalog';
 import type { Database } from '@/integrations/supabase/types';
 import type { Product } from './products';
 import { masterContactSchema, masterAccessSchema } from './master.schemas';
+import { PUBLISHED_STOREFRONT_ORIGIN } from './store-address';
 
 export const getStoreDirectory = createServerFn({ method: 'GET' })
   .handler(async () => {
@@ -137,7 +138,7 @@ export const sendMasterRecovery = createServerFn({ method: 'POST' }).middleware(
     if (permission.error || !permission.data) throw new Error('Acceso restringido.');
     const assignment = await context.supabase.from('store_admin_assignments').select('email').eq('store_id', data.storeId).single();
     if (assignment.error || !assignment.data) throw new Error('La tienda no tiene un administrador asignado.');
-    const siteUrl = 'https://clikshopp.lovable.app';
+    const siteUrl = PUBLISHED_STOREFRONT_ORIGIN;
     const result = await context.supabase.auth.resetPasswordForEmail(assignment.data.email, { redirectTo: `${siteUrl}/reset-password` });
     if (result.error) throw new Error('No se pudo enviar el enlace. Inténtalo más tarde.');
     return { ok: true };

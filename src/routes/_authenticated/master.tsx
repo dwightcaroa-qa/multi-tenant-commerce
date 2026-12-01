@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   Plus,
   Store,
@@ -65,7 +65,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { pageMeta } from '@/lib/page-meta';
 import { demoStore } from '@/lib/demo-store';
 import { masterActionError } from '@/lib/master-errors';
-import { storefrontSlug } from '@/lib/store-address';
+import { PUBLISHED_STOREFRONT_ORIGIN, publicStorefrontOrigin, storefrontSlug, storefrontUrl } from '@/lib/store-address';
 
 export const Route = createFileRoute('/_authenticated/master')({
   head: () => pageMeta('Panel maestro', 'Registro, contactos y acceso de tiendas independientes.'),
@@ -205,11 +205,15 @@ function MasterPanel() {
   }
 
   function copyLink(storeSlug: string) {
-    void navigator.clipboard.writeText(`${window.location.origin}/tienda/${storeSlug}`);
+    void navigator.clipboard.writeText(storefrontUrl(window.location.origin, storeSlug));
     setCopiedSlug(storeSlug);
     toast.success('Enlace de la tienda copiado');
     setTimeout(() => setCopiedSlug(null), 2000);
   }
+  const [publicOrigin, setPublicOrigin] = useState(PUBLISHED_STOREFRONT_ORIGIN);
+  useEffect(() => {
+    setPublicOrigin(publicStorefrontOrigin(window.location.origin));
+  }, []);
 
   // Derived KPI metrics
   const totalStores = data.stores.length;
@@ -403,10 +407,10 @@ function MasterPanel() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button asChild size="sm" variant="outline" className="bg-background">
-            <Link to="/tienda/$slug" params={{ slug: currentFeaturedDemo.slug }} target="_blank" rel="noopener noreferrer">
+            <a href={storefrontUrl(publicOrigin, currentFeaturedDemo.slug)} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
               Ver Vitrina Demo
-            </Link>
+            </a>
           </Button>
           {currentFeaturedDemo.id && (
             <Button asChild size="sm">
@@ -652,14 +656,13 @@ function MasterPanel() {
                             className="h-8 w-8"
                             title="Ver tienda online en pestaña nueva"
                           >
-                            <Link
-                              to="/tienda/$slug"
-                              params={{ slug: s.slug }}
+                            <a
+                              href={storefrontUrl(publicOrigin, s.slug)}
                               target="_blank"
                               rel="noopener noreferrer"
                             >
                               <ExternalLink className="h-3.5 w-3.5" />
-                            </Link>
+                            </a>
                           </Button>
 
                           <DropdownMenu>
@@ -767,7 +770,7 @@ function MasterPanel() {
                 <Input
                   readOnly
                   className="bg-muted font-mono text-sm"
-                  value={name.trim() ? `/tienda/${slug}` : '/tienda/...'}
+                  value={name.trim() ? storefrontUrl(publicOrigin, slug) : `${publicOrigin}/tienda/...`}
                 />
               </div>
               <p className="text-xs text-muted-foreground">

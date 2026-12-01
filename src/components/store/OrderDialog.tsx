@@ -13,6 +13,7 @@ import { orderNumber } from '@/lib/modules';
 import { useCart } from '@/stores/cart';
 import { lineKey } from '@/lib/variants';
 import { orderSelectionNotes, selectionDetails } from '@/lib/product-options';
+import { publicStorefrontOrigin } from '@/lib/store-address';
 
 type Checkout = { storeId: string; phone: string; slug: string; lines: { product: Product; qty: number }[]; fromCart?: boolean };
 export const useOrder = create<{ checkout: Checkout | null; show: (c: Checkout) => void; close: () => void }>(set => ({
@@ -39,7 +40,7 @@ export function OrderDialog() {
       const { data, error } = await supabase.rpc('create_store_order', { target: checkout.storeId, buyer_name: name.trim(), buyer_phone: phone, order_notes: notes, order_items: checkout.lines.map(l => ({ product_id: l.product.id, variant_id: l.product.variant_id ?? null, qty: l.qty })) });
       if (error) throw new Error(error.message.includes('stock') ? error.message : 'No se pudo crear el pedido. Inténtalo de nuevo.');
       const order = data as unknown as SavedOrder;
-      setDone({ number: order.number, url: whatsappSavedOrder(order, { name: name.trim(), phone }, window.location.origin, checkout.phone, checkout.slug, '', checkout.lines.map(l => l.product.selected_options ?? {})) });
+      setDone({ number: order.number, url: whatsappSavedOrder(order, { name: name.trim(), phone }, publicStorefrontOrigin(window.location.origin), checkout.phone, checkout.slug, '', checkout.lines.map(l => l.product.selected_options ?? {})) });
       if (checkout.fromCart) { useCart.getState().clear(); useCart.getState().setOpen(false); }
       void queryClient.invalidateQueries({ queryKey: ['catalog', checkout.slug] });
     } catch (err) { toast.error(err instanceof Error ? err.message : 'No se pudo crear el pedido.'); }

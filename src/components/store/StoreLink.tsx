@@ -1,19 +1,18 @@
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { Check, Copy, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { storefrontUrl } from "@/lib/store-address";
+import { PUBLISHED_STOREFRONT_ORIGIN, publicStorefrontOrigin, storefrontUrl } from "@/lib/store-address";
 
 export function StoreLink({ slug }: { slug: string }) {
-  const [origin, setOrigin] = useState("");
+  const [origin, setOrigin] = useState(PUBLISHED_STOREFRONT_ORIGIN);
   const [copied, setCopied] = useState(false);
   const [copying, setCopying] = useState(false);
   useEffect(() => {
-    setOrigin(window.location.origin);
+    setOrigin(publicStorefrontOrigin(window.location.origin));
   }, []);
-  const url = origin ? storefrontUrl(origin, slug) : "";
+  const url = storefrontUrl(origin, slug);
 
   async function copy() {
     setCopying(true);
@@ -53,10 +52,10 @@ export function StoreLink({ slug }: { slug: string }) {
         </div>
       </div>
       <Button asChild variant="outline" className="mt-3 w-full shrink-0 sm:mt-0 sm:w-auto">
-        <Link to="/tienda/$slug" params={{ slug }} target="_blank" rel="noopener noreferrer">
+        <a href={url} target="_blank" rel="noopener noreferrer">
           <ExternalLink />
           Ver tienda
-        </Link>
+        </a>
       </Button>
       <span role="status" className="sr-only">
         {copied ? "Enlace copiado" : ""}
