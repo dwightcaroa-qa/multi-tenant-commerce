@@ -28,12 +28,29 @@ import { AttributesEditor, PhotosEditor, VariantsEditor, type GalleryItem } from
 import { variantsOf, type Variant } from "@/lib/variants";
 import { isModuleOn, readModules, productStatuses, conditions } from "@/lib/modules";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { adminStoreQuery } from "@/lib/store.queries";
 import { formatCLP, products as samples, type Product } from "@/lib/products";
+import {
+  pruneSelectedIds,
+  toggleAllVisibleIds,
+  toggleSelectedId,
+  visibleSelectedIds,
+} from "@/lib/product-selection";
 import { productSchema } from "@/lib/store.schemas";
 import { uploadImage } from "@/lib/image-upload";
 import { bodyFonts, displayFonts, tenantDesign, designStyle, type Design } from "@/lib/design";
@@ -141,6 +158,8 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
   const [attrs, setAttrs] = useState<Record<string, string>>({});
   const [fieldName, setFieldName] = useState("");
   const [productImageUrls, setProductImageUrls] = useState<Record<string, string>>({});
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
   const variantsOn = isModuleOn(data.store.modules, "variantes");
   const photosOn = isModuleOn(data.store.modules, "fotos");
   const attrsOn = isModuleOn(data.store.modules, "atributos");
@@ -151,6 +170,9 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
   const unique = isModuleOn(data.store.modules, "piezas_unicas");
   const active = data.modules.filter((m) => isModuleOn(data.store.modules, m.id));
   const shown = data.products.filter((p) => !(unique && hideSold && p.status === "vendido"));
+  const shownIds = shown.map((p) => p.id);
+  const selectedVisible = visibleSelectedIds(selectedIds, shownIds);
+  const allShownSelected = shownIds.length > 0 && selectedVisible.length === shownIds.length;
 
   useEffect(() => {
     let active = true;
@@ -256,6 +278,27 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
         .eq("id", id);
       if (error) throw error;
     }, "Estado actualizado");
+  }
+
+  async function deleteSelectedProducts() {
+    const ids = visibleSelectedIds(selectedIds, shownIds);
+    if (!ids.length) return;
+    setConfirmBulkDelete(false);
+    await act(
+      async () => {
+        for (let i = 0; i < ids.length; i += 100) {
+          const batch = ids.slice(i, i + 100);
+          const { error } = await supabase
+            .from("store_products")
+            .update({ deleted: true })
+            .eq("store_id", storeId)
+            .in("id", batch);
+          if (error) throw error;
+        }
+        setSelectedIds((current) => pruneSelectedIds(current, ids));
+      },
+      ids.length === 1 ? "Producto eliminado" : `${ids.length} productos eliminados`,
+    );
   }
 
   async function refresh() {
@@ -614,16 +657,70 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                 </label>
               )}
             </div>
+            {shown.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 sm:px-4">
+                <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-slate-700">
+                  <Checkbox
+                    aria-label="Seleccionar todos los productos visibles"
+                    checked={allShownSelected}
+                    disabled={busy}
+                    onCheckedChange={() =>
+                      setSelectedIds((current) => toggleAllVisibleIds(current, shownIds))
+                    }
+                  />
+                  <span>Seleccionar todos</span>
+                  {selectedVisible.length > 0 && (
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                      {selectedVisible.length === 1
+                        ? "1 seleccionado"
+                        : `${selectedVisible.length} seleccionados`}
+                    </span>
+                  )}
+                </label>
+                {selectedVisible.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => setSelectedIds(new Set())}
+                    >
+                      Deseleccionar
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => setConfirmBulkDelete(true)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Eliminar seleccionados ({selectedVisible.length})
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
             <div className="mt-5 space-y-3">
               {shown.map((product) => {
                 const stock = product.stock ?? 0;
                 const category = categoriesById.get(product.category);
                 const status = productStatuses.find((item) => item.id === product.status)?.label;
+                const isSelected = selectedIds.has(product.id);
                 return (
                   <article
                     key={product.id}
-                    className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-100 bg-slate-50/70 p-3 sm:p-4"
+                    className={`flex flex-wrap items-center gap-4 rounded-xl border p-3 transition sm:p-4 ${isSelected ? "border-primary/40 bg-primary/5" : "border-slate-100 bg-slate-50/70"}`}
                   >
+                    <Checkbox
+                      aria-label={`Seleccionar ${product.brand} ${product.model}`}
+                      checked={isSelected}
+                      disabled={busy}
+                      onCheckedChange={() =>
+                        setSelectedIds((current) => toggleSelectedId(current, product.id))
+                      }
+                    />
                     <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-200">
                       {productImageUrls[product.id] ? (
                         <img
@@ -710,6 +807,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                                 .eq("store_id", storeId)
                                 .eq("id", product.id);
                               if (error) throw error;
+                              setSelectedIds((current) => pruneSelectedIds(current, [product.id]));
                             }, "Producto eliminado");
                           }
                         }}
@@ -1248,6 +1346,32 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
           )}
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={confirmBulkDelete} onOpenChange={setConfirmBulkDelete}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {selectedVisible.length === 1
+                ? "¿Eliminar 1 producto del catálogo?"
+                : `¿Eliminar ${selectedVisible.length} productos del catálogo?`}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Los productos seleccionados dejarán de mostrarse en tu tienda. Su historial de ventas
+              se conservará.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={busy}
+              className={buttonVariants({ variant: "destructive" })}
+              onClick={() => void deleteSelectedProducts()}
+            >
+              Eliminar {selectedVisible.length === 1 ? "producto" : `${selectedVisible.length} productos`}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
