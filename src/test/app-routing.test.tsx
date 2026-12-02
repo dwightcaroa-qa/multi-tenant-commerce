@@ -23,4 +23,9 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+  it('matches the public store directory route', () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes('/directorio');
+    expect(matches.at(-1)?.routeId).toBe('/directorio');
+  });
 });

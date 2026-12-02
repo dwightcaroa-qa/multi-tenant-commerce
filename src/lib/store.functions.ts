@@ -5,12 +5,44 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { tenantDesign } from './design';
 import { mergeCatalog } from './catalog';
 import type { Database } from '@/integrations/supabase/types';
-import type { Product } from './products';
+import { products as legacySampleProducts, type Product } from './products';
+import { demoStore } from './demo-store';
 import { masterContactSchema, masterAccessSchema } from './master.schemas';
 import { PUBLISHED_STOREFRONT_ORIGIN } from './store-address';
 
+export type DirectoryStore = {
+  id: string;
+  slug: string;
+  name: string;
+  store_type: string;
+  logo: string | null;
+  coverImage: string | null;
+  productCount: number;
+};
+
+export type FeaturedProduct = {
+  id: string;
+  storeId: string;
+  storeSlug: string;
+  storeName: string;
+  storeType: string;
+  brand: string;
+  model: string;
+  price: number;
+  condition: string;
+  stock: number;
+  image: string;
+};
+
+export type DirectoryData = {
+  stores: DirectoryStore[];
+  featuredProducts: FeaturedProduct[];
+  demoProduct: FeaturedProduct | null;
+  totalProducts: number;
+};
+
 export const getStoreDirectory = createServerFn({ method: 'GET' })
-  .handler(async () => {
+  .handler(async (): Promise<DirectoryData> => {
     const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
     const url = process.env['SUPABASE_URL'];
     if (!key || !url) throw new Error('No se pudo conectar con las tiendas.');
@@ -25,7 +57,89 @@ export const getStoreDirectory = createServerFn({ method: 'GET' })
     });
     const { data: rows, error } = await client.rpc('public_store_directory');
     if (error) throw new Error('No se pudieron cargar las tiendas.');
-    return rows ?? [];
+    const storeRows = rows ?? [];
+    if (storeRows.length === 0) return { stores: [], featuredProducts: [], demoProduct: null, totalProducts: 0 };
+
+    const storeIds = storeRows.map(s => s.id);
+    const { data: productRows } = await client
+      .from('store_products')
+      .select('id,store_id,brand,model,price,image,condition,stock,status')
+      .in('store_id', storeIds)
+      .eq('deleted', false)
+      .gt('stock', 0);
+
+    const visibleProducts = (productRows ?? []).filter(p => p.status !== 'vendido');
+    const byStore = new Map<string, typeof visibleProducts>();
+    for (const product of visibleProducts) {
+      const list = byStore.get(product.store_id) ?? [];
+      list.push(product);
+      byStore.set(product.store_id, list);
+    }
+
+    const roundRobin: { store: (typeof storeRows)[number]; product: (typeof visibleProducts)[number] }[] = [];
+    const maxDepth = Math.max(0, ...storeRows.map(s => byStore.get(s.id)?.length ?? 0));
+    for (let i = 0; i < maxDepth && roundRobin.length < 4; i++) {
+      for (const s of storeRows) {
+        const item = byStore.get(s.id)?.[i];
+        if (item && roundRobin.length < 4) roundRobin.push({ store: s, product: item });
+      }
+    }
+
+    const demoStoreRow = storeRows.find(s => s.slug === demoStore.slug) ?? storeRows[0];
+    const demoRawProduct = demoStoreRow ? byStore.get(demoStoreRow.id)?.[0] : undefined;
+
+    const rawPaths = [
+      ...storeRows.map(s => s.logo_path),
+      ...storeRows.map(s => byStore.get(s.id)?.[0]?.image ?? ''),
+      ...roundRobin.map(r => r.product.image),
+      demoRawProduct?.image ?? '',
+    ];
+    const signable = [...new Set(rawPaths.filter(p => typeof p === 'string' && p.length > 0 && !p.startsWith('/') && !p.startsWith('http')))];
+    const signed = signable.length ? await client.storage.from('store-images').createSignedUrls(signable, 3600) : { data: [], error: null };
+    const publicBase = import.meta.env['VITE_SUPABASE_URL'] ?? url;
+    const imageMap = new Map(
+      (signed.error ? [] : (signed.data ?? [])).flatMap(s => (s.signedUrl ? [[s.path, s.signedUrl.replace(url, publicBase)] as const] : [])),
+    );
+
+    const resolveProductImage = (raw: string, productId: string, slug: string): string => {
+      if (raw) return imageMap.get(raw) ?? (raw.startsWith('/') || raw.startsWith('http') ? raw : '');
+      if (slug === demoStore.slug) return legacySampleProducts.find(p => p.id === productId)?.image ?? '';
+      return '';
+    };
+
+    const stores: DirectoryStore[] = storeRows.map(s => {
+      const list = byStore.get(s.id) ?? [];
+      const first = list[0];
+      const cover = first ? resolveProductImage(first.image, first.id, s.slug) : '';
+      return {
+        id: s.id,
+        slug: s.slug,
+        name: s.name,
+        store_type: s.store_type,
+        logo: (s.logo_path ? imageMap.get(s.logo_path) : null) ?? null,
+        coverImage: cover || null,
+        productCount: list.length,
+      };
+    });
+
+    const toFeatured = (store: (typeof storeRows)[number], product: (typeof visibleProducts)[number]): FeaturedProduct => ({
+      id: product.id,
+      storeId: store.id,
+      storeSlug: store.slug,
+      storeName: store.name,
+      storeType: store.store_type,
+      brand: product.brand,
+      model: product.model,
+      price: product.price,
+      condition: product.condition,
+      stock: product.stock,
+      image: resolveProductImage(product.image, product.id, store.slug),
+    });
+
+    const featuredProducts = roundRobin.map(r => toFeatured(r.store, r.product));
+    const demoProduct = demoStoreRow && demoRawProduct ? toFeatured(demoStoreRow, demoRawProduct) : featuredProducts[0] ?? null;
+
+    return { stores, featuredProducts, demoProduct, totalProducts: visibleProducts.length };
   });
 
 export const getCatalog = createServerFn({ method: 'GET' })

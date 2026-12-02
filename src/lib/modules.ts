@@ -29,3 +29,13 @@ export const nextOrderStatuses: Record<OrderStatus, OrderStatus[]> = {
   cancelado: [],
 };
 export const orderNumber = (n: number) => `#${String(n).padStart(3, '0')}`;
+
+const storeTypeLabels: Record<string, string> = {
+  calzado_usado: 'Calzado y moda circular',
+  ropa_nueva: 'Moda e indumentaria',
+  tecnologia: 'Tecnología y accesorios',
+  comida: 'Gastronomía y pedidos',
+  otro: 'Comercio local',
+};
+
+export const storeTypeLabel = (type?: string | null) => (type && storeTypeLabels[type]) || 'Tienda online';
