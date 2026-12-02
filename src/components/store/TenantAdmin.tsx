@@ -711,7 +711,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                 return (
                   <article
                     key={product.id}
-                    className={`flex flex-wrap items-center gap-4 rounded-xl border p-3 transition sm:p-4 ${isSelected ? "border-primary/40 bg-primary/5" : "border-slate-100 bg-slate-50/70"}`}
+                    className={`flex flex-wrap items-center gap-3 rounded-xl border p-3 transition sm:gap-4 sm:p-4 ${isSelected ? "border-primary/40 bg-primary/5" : "border-slate-100 bg-slate-50/70"}`}
                   >
                     <Checkbox
                       aria-label={`Seleccionar ${product.brand} ${product.model}`}
@@ -734,7 +734,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                         </div>
                       )}
                     </div>
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-40 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h4 className="break-words font-semibold text-slate-900">
                           {product.brand} {product.model}
@@ -777,7 +777,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                         ))}
                       </select>
                     )}
-                    <div className="flex items-center gap-2">
+                    <div className="ml-auto flex items-center gap-2">
                       <Button
                         type="button"
                         variant="outline"
