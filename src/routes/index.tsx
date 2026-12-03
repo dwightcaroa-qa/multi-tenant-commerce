@@ -13,8 +13,8 @@ export const Route = createFileRoute('/')({
   loader: ({ context }) => context.queryClient.ensureQueryData(storeDirectoryQuery),
   head: () =>
     pageMeta(
-      'Tu catálogo online y ventas por WhatsApp',
-      'Crea tu catálogo online y vende directo por WhatsApp sin comisiones. Explora el directorio de tiendas activas y la vitrina demo en vivo.',
+      'Tu tienda online y ventas por WhatsApp',
+      'Crea tu tienda online y vende directo por WhatsApp sin comisiones. Explora el directorio de tiendas activas y la vitrina demo en vivo.',
       'Shopeeclik',
     ),
   component: LandingPage,

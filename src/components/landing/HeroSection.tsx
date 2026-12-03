@@ -38,7 +38,7 @@ export function HeroSection({ stores, demoProduct }: HeroProps) {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-card px-3.5 py-1 text-xs font-bold text-primary shadow-xs">
                 <span className="h-2 w-2 rounded-full bg-brand-lime motion-safe:animate-pulse" />
-                {stores.length > 0 ? `${stores.length} tiendas activas hoy en Shopeeclik` : 'Plataforma activa de catálogos online'}
+                {stores.length > 0 ? `${stores.length} tiendas activas hoy en Shopeeclik` : 'Plataforma activa de tiendas online'}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-surface-high px-3.5 py-1 text-xs font-bold text-brand-indigo">
                 <Zap className="h-3.5 w-3.5 text-brand-amber" />
@@ -47,7 +47,7 @@ export function HeroSection({ stores, demoProduct }: HeroProps) {
             </div>
 
             <h1 className="font-brand text-4xl font-extrabold leading-[1.12] tracking-tight text-brand-indigo sm:text-5xl">
-              Tu catálogo online y ventas por <span className="text-primary">WhatsApp</span> en 5 minutos
+              Tu tienda online y ventas por <span className="text-primary">WhatsApp</span> en 5 minutos
             </h1>
 
             <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
