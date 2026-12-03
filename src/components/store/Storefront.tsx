@@ -12,6 +12,7 @@ import { designStyle } from "@/lib/design";
 import { isModuleOn, readModules } from "@/lib/modules";
 import { filterProducts, filterValues, productAvailable, type Filters, type Sort } from "@/lib/variants";
 import hero from "@/assets/hero.jpg";
+import { StoreVisitTracker } from './StoreVisitTracker';
 
 export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
   const { data: catalog } = useSuspenseQuery(tenantCatalogQuery(slug));
@@ -43,6 +44,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
 
   return (
     <div className="min-h-screen bg-background" style={designStyle(d)}>
+      <StoreVisitTracker storeId={catalog.store.id} slug={slug} />
       <div className="bg-foreground py-2 text-center text-xs uppercase tracking-[0.2em] text-background">
         {d.announcement}
       </div>

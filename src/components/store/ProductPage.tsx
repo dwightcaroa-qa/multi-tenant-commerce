@@ -11,6 +11,7 @@ import { isModuleOn, readModules } from '@/lib/modules';
 import { isLowStock, productAvailable, variantAvailable, variantsOf } from '@/lib/variants';
 import { matchingVariants, productAxes, selectedProduct, type Selection } from '@/lib/product-options';
 import { useCart } from '@/stores/cart';
+import { StoreVisitTracker } from './StoreVisitTracker';
 
 export function ProductPage({ id, slug = 'segundo-paso' }: { id: string; slug?: string }) {
   const { data } = useSuspenseQuery(tenantCatalogQuery(slug));
@@ -34,6 +35,7 @@ export function ProductPage({ id, slug = 'segundo-paso' }: { id: string; slug?: 
   const description = Object.entries(product.attributes ?? {}).find(([k]) => /^(descripci[oó]n|description)$/i.test(k))?.[1];
   const go = (d: number) => { const n = (index + d + gallery.length) % gallery.length; setIndex(n); document.getElementById(`foto-${n}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }); };
   return <main style={designStyle(data.design)} className="mx-auto min-h-screen max-w-5xl px-5 py-8">
+    <StoreVisitTracker storeId={data.store.id} slug={slug} />
     <Button asChild variant="outline"><a href={`/tienda/${slug}`}>Volver a la tienda</a></Button>
     <div className="mt-8 grid items-start gap-8 md:grid-cols-2">
       <div>

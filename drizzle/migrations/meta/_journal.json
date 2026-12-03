@@ -113,6 +113,13 @@
       "when": 1795298212719,
       "tag": "0015_restrict_has_role_to_self",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796311077467,
+      "tag": "0016_store_visit_analytics",
+      "breakpoints": true
     }
   ]
 }

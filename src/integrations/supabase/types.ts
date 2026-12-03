@@ -419,6 +419,60 @@ export type Database = {
         }
         Relationships: []
       }
+      store_visit_daily: {
+        Row: {
+          day: string
+          store_id: string
+          visits: number
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          store_id: string
+          visits?: number
+        }
+        Update: {
+          day?: string
+          store_id?: string
+          visits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_visit_daily_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      store_visit_sessions: {
+        Row: {
+          session_token: string
+          started_at: string
+          store_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          session_token: string
+          started_at?: string
+          store_id: string
+        }
+        Update: {
+          session_token?: string
+          started_at?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_visit_sessions_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       stores: {
         Row: {
           address: string
@@ -529,6 +583,17 @@ export type Database = {
           whatsapp: string
         }[]
       }
+      get_store_visit_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          month: number
+          since: string
+          store_id: string
+          today: number
+          total: number
+          week: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -596,6 +661,10 @@ export type Database = {
       }
       record_store_sale: {
         Args: { product: string; target: string }
+        Returns: undefined
+      }
+      record_store_visit: {
+        Args: { store_slug: string; visit_token: string }
         Returns: undefined
       }
       set_store_order_status: {

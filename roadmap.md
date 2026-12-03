@@ -19,3 +19,5 @@
 - [x] Verify unique tenant URLs and isolated catalogs/carts; add a full public URL with copy confirmation to each seller panel.
 - [ ] Close legacy public reads, restrict private tenant settings, and verify seller isolation plus public catalogs.
 - [ ] Uniform public product cards across tenants and separate size/color selection carried through cart and WhatsApp.
+
+- [ ] Add isolated store visit counts to seller and master panels; verify public recording and restricted reads.

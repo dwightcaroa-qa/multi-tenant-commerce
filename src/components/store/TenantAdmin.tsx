@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { OrdersPanel } from "./OrdersPanel";
 import { StoreLink } from "./StoreLink";
+import { StoreVisitsPanel } from './StoreVisitsPanel';
 import { AttributesEditor, PhotosEditor, VariantsEditor, type GalleryItem } from "./ProductExtras";
 import { variantsOf, type Variant } from "@/lib/variants";
 import { isModuleOn, readModules, productStatuses, conditions } from "@/lib/modules";
@@ -485,6 +486,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
   return (
     <div className="mt-6">
       <StoreLink key={data.store.slug} slug={data.store.slug} />
+      <StoreVisitsPanel key={storeId} storeId={storeId} />
 
       <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
         <div

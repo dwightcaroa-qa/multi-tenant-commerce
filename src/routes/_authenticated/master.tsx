@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
+import { useSuspenseQuery, useQueryClient, useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
@@ -66,6 +66,7 @@ import { pageMeta } from '@/lib/page-meta';
 import { demoStore } from '@/lib/demo-store';
 import { masterActionError } from '@/lib/master-errors';
 import { PUBLISHED_STOREFRONT_ORIGIN, adminAccessUrl, publicStorefrontOrigin, storefrontSlug, storefrontUrl } from '@/lib/store-address';
+import { storeVisitsQuery, StoreVisitSummary } from '@/components/store/StoreVisitsPanel';
 
 export const Route = createFileRoute('/_authenticated/master')({
   head: () => pageMeta('Panel maestro', 'Registro, contactos y acceso de tiendas independientes.'),
@@ -99,6 +100,7 @@ function isDemoStore(s: { slug: string; legacy_samples?: boolean; name?: string 
 
 function MasterPanel() {
   const { data } = useSuspenseQuery(masterStoresQuery);
+  const visits = useQuery(storeVisitsQuery);
   const cache = useQueryClient();
   const updateContact = useServerFn(updateMasterContact);
   const updateAccess = useServerFn(setMasterAccess);
@@ -579,6 +581,7 @@ function MasterPanel() {
                               📍 {s.address}
                             </p>
                           )}
+                          {visits.isPending ? <p className="text-xs text-muted-foreground">Cargando visitas…</p> : visits.isError ? <Button variant="link" size="sm" onClick={() => void visits.refetch()}>Reintentar visitas</Button> : <StoreVisitSummary stats={visits.data.find(v => v.store_id === s.id)} />}
                         </div>
                       </TableCell>
 
