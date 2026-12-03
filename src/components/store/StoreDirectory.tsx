@@ -31,13 +31,13 @@ export function StoreDirectory({ embedded = false }: { embedded?: boolean }) {
           <Heading className="mt-1 break-words font-brand text-3xl font-extrabold tracking-tight text-brand-indigo md:text-4xl">
             Tiendas disponibles
           </Heading>
-          <p className="mt-1.5 text-base text-muted-foreground">
+          <p className="mt-1.5 max-w-md text-base text-muted-foreground">
             Comercios vendiendo en vivo ahora mismo con su catálogo independiente y pedidos por WhatsApp.
           </p>
         </div>
 
-        <div className="flex w-full flex-wrap items-center gap-3 lg:w-auto">
-          <div className="relative min-w-0 flex-1 sm:w-72 sm:flex-none">
+        <div className="flex w-full shrink-0 flex-wrap items-center gap-2.5 lg:w-auto lg:flex-nowrap">
+          <div className="relative min-w-0 flex-1 sm:w-52 sm:flex-none">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={q}
@@ -51,7 +51,7 @@ export function StoreDirectory({ embedded = false }: { embedded?: boolean }) {
           {embedded && (
             <Link
               to="/directorio"
-              className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-brand-surface-high px-4 text-sm font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand-surface-high px-4 text-sm font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
             >
               <span>Directorio completo</span>
               <ArrowRight className="h-4 w-4" />
@@ -83,7 +83,7 @@ export function StoreDirectory({ embedded = false }: { embedded?: boolean }) {
                       src={s.coverImage}
                       alt={s.name}
                       loading="lazy"
-                      className="h-full w-full object-cover object-top transition-transform duration-300 motion-safe:group-hover:scale-105"
+                      className={`h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105 ${s.store_type === 'ropa_nueva' ? 'object-top' : 'object-center'}`}
                     />
                   ) : s.logo ? (
                     <div className="flex h-full w-full items-center justify-center p-6">

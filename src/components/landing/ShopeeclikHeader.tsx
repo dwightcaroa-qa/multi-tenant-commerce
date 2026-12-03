@@ -52,7 +52,7 @@ export function ShopeeclikHeader({ active = 'inicio' }: { active?: 'inicio' | 'd
             className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-[13px] font-bold text-primary-foreground shadow-sm transition-all hover:opacity-95 sm:px-4"
           >
             <Rocket className="h-4 w-4" />
-            <span className="hidden xs:inline sm:inline">Crear Mi Tienda</span>
+            <span className="hidden sm:inline">Crear Mi Tienda</span>
             <span className="sm:hidden">Crear</span>
           </Link>
           <AccountLink className="rounded-lg border-border/60" />

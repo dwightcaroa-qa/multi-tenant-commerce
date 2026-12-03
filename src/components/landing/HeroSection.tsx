@@ -167,22 +167,24 @@ export function HeroSection({ stores, demoProduct }: HeroProps) {
                       <img
                         src={demoProduct.image}
                         alt={`${demoProduct.brand} ${demoProduct.model}`}
-                        className="h-full w-full object-cover object-top"
+                        className="h-full w-full object-cover object-center"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-muted-foreground">
                         <Store className="h-6 w-6" />
                       </div>
                     )}
-                    {demoProduct.condition && (
-                      <span className="absolute left-1 top-1 rounded bg-brand-amber px-1.5 py-0.5 text-[10px] font-bold text-foreground">
-                        {demoProduct.condition}
-                      </span>
-                    )}
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
                     <div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Destacado</span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Destacado</span>
+                        {demoProduct.condition && (
+                          <span className="rounded bg-brand-surface-high px-1.5 py-0.5 text-[10px] font-bold text-brand-indigo">
+                            {demoProduct.condition}
+                          </span>
+                        )}
+                      </div>
                       <p className="truncate text-sm font-bold text-foreground">
                         {demoProduct.brand} {demoProduct.model}
                       </p>
