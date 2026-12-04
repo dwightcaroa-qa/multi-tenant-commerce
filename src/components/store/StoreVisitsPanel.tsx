@@ -13,7 +13,7 @@ export const storeVisitsQuery = queryOptions({
 export type VisitStats = Awaited<ReturnType<typeof getStoreVisitStats>>[number];
 const number = (value: number) => value.toLocaleString('es-CL');
 
-export function StoreVisitSummary({ stats }: { stats?: VisitStats }) {
+export function StoreVisitSummary({ stats }: { stats: VisitStats | undefined }) {
   return <div className="space-y-1 text-xs text-muted-foreground">
     <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground"><Eye className="h-4 w-4 text-primary" />{number(stats?.total ?? 0)} visitas</p>
     <p>Hoy: {number(stats?.today ?? 0)}</p>

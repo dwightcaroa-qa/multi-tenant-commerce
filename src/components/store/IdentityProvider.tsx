@@ -23,6 +23,7 @@ export function IdentityProvider({ children }: { children: ReactNode }) {
       queryClient.removeQueries({ queryKey: ['account'] });
       queryClient.removeQueries({ queryKey: ['admin-store'] });
       queryClient.removeQueries({ queryKey: ['master-stores'] });
+      queryClient.removeQueries({ queryKey: ['store-visits'] });
       void router.invalidate();
       if (event !== 'SIGNED_OUT') void queryClient.invalidateQueries();
     });

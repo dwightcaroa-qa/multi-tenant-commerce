@@ -120,6 +120,13 @@
       "when": 1796311077467,
       "tag": "0016_store_visit_analytics",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796390564960,
+      "tag": "0017_tighten_visit_table_grants",
+      "breakpoints": true
     }
   ]
 }
