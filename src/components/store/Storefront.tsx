@@ -123,7 +123,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
                 <a href={`/tienda/${slug}/producto/${encodeURIComponent(p.id)}`} className="block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`Ver ${p.brand} ${p.model}`}>
                   <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-muted">
                     <img src={p.image} alt={`${p.brand} ${p.model}`} loading="lazy" width={816} height={1020} className="h-full w-full object-cover object-top transition-transform duration-500 motion-safe:group-hover:scale-105" />
-                    {(units < 1 || p.condition) && <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] break-words rounded bg-background/90 px-2 py-1 text-[11px] font-medium uppercase">{units < 1 ? 'Agotado' : p.condition}</span>}
+                    {(units < 1 || p.condition) && <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] break-words rounded-full bg-brand-100 px-2 py-1 text-[11px] font-medium uppercase text-brand-700">{units < 1 ? 'Agotado' : p.condition}</span>}
                   </div>
                   <h3 className="mt-3 line-clamp-2 min-h-12 break-words text-base font-medium leading-6">{p.brand} {p.model}</h3>
                   <p className="mt-1 font-semibold">{formatCLP(p.price)}</p>

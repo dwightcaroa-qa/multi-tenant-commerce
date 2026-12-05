@@ -51,7 +51,7 @@ export function StoreDirectory({ embedded = false }: { embedded?: boolean }) {
           {embedded && (
             <Link
               to="/directorio"
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand-surface-high px-4 text-sm font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand-surface-high px-4 text-sm font-bold text-brand-700 transition-colors hover:bg-primary hover:text-primary-foreground"
             >
               <span>Directorio completo</span>
               <ArrowRight className="h-4 w-4" />

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, ZoomIn } from 'lucide-react';
+import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { tenantCatalogQuery } from '@/lib/store.queries';
@@ -31,6 +32,7 @@ export function ProductPage({ id, slug = 'segundo-paso' }: { id: string; slug?: 
   const units = variants.length ? matches.reduce((sum, v) => sum + variantAvailable(v), 0) : productAvailable(product);
   const soldOut = productAvailable(product) < 1;
   const needsChoice = axes.some(a => !effectiveSelection[a.key]);
+  const canOrder = Boolean(data.store.whatsapp) && !soldOut && !needsChoice && Boolean(line) && units > 0;
   const attrs = isModuleOn(mods, 'atributos') ? Object.entries(product.attributes ?? {}).filter(([k, v]) => v && !/^(tallas?|colores?|color|descripci[oó]n|description)$/i.test(k)) : [];
   const description = Object.entries(product.attributes ?? {}).find(([k]) => /^(descripci[oó]n|description)$/i.test(k))?.[1];
   const go = (d: number) => { const n = (index + d + gallery.length) % gallery.length; setIndex(n); document.getElementById(`foto-${n}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }); };
@@ -51,7 +53,7 @@ export function ProductPage({ id, slug = 'segundo-paso' }: { id: string; slug?: 
       <div className="min-w-0 break-words">
         <p className="text-muted-foreground">{product.brand}</p><h1 className="mt-2 font-display text-3xl">{product.model}</h1>
         {description && <p className="mt-6 whitespace-pre-line text-muted-foreground">{description}</p>}
-        <p className="mt-2 text-muted-foreground">{product.condition}</p>
+        <p className={`mt-2 ${product.condition ? 'inline-flex rounded-full bg-brand-100 px-3 py-1 text-sm text-brand-700' : 'text-muted-foreground'}`}>{product.condition}</p>
         <p className="mt-6 text-2xl font-semibold">{formatCLP(line?.price ?? product.price)}</p>
         {axes.map(axis => <fieldset key={axis.key} className="mt-6"><legend className="mb-2 font-medium">{axis.label}</legend><div className="flex flex-wrap gap-2">{axis.values.map(value => {
           const next = { ...effectiveSelection, [axis.key]: value };
@@ -61,7 +63,10 @@ export function ProductPage({ id, slug = 'segundo-paso' }: { id: string; slug?: 
         {!soldOut && <p className="mt-4 text-sm text-muted-foreground">Stock disponible: {units}</p>}
         {soldOut ? <p className="mt-4 font-semibold text-destructive">Agotado</p> : isLowStock(units) && <p className="mt-4 font-semibold text-primary">Quedan pocas unidades</p>}
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button className="h-auto min-h-11 max-w-full whitespace-normal" disabled={!data.store.whatsapp || soldOut || needsChoice || !line || units < 1} size="lg" onClick={() => { if (line) useOrder.getState().show({ storeId: data.store.id, phone: data.store.whatsapp, slug, lines: [{ product: line, qty: 1 }] }); }}>{soldOut ? 'Agotado' : needsChoice ? 'Elige tus opciones' : units < 1 ? 'Reservado' : 'Comprar por WhatsApp'}</Button>
+          <Button className={`h-auto min-h-11 max-w-full whitespace-normal ${canOrder ? "bg-whatsapp text-on-whatsapp hover:bg-whatsapp/90" : ""}`} disabled={!canOrder} size="lg" onClick={() => { if (line) useOrder.getState().show({ storeId: data.store.id, phone: data.store.whatsapp, slug, lines: [{ product: line, qty: 1 }] }); }}>
+            {canOrder && <WhatsAppIcon className="h-4 w-4" />}
+            {soldOut ? 'Agotado' : needsChoice ? 'Elige tus opciones' : units < 1 ? 'Reservado' : 'Comprar por WhatsApp'}
+          </Button>
           <Button className="h-auto min-h-11 max-w-full whitespace-normal" variant="outline" size="lg" disabled={soldOut || needsChoice || !line || units < 1} onClick={() => { if (line) useCart.getState().add({ ...line, store_id: data.store.id }); }}>Agregar al carrito</Button>
         </div>
         {attrs.length > 0 && <section className="mt-10"><h2 className="text-lg font-semibold">Ficha técnica</h2><dl className="mt-3 divide-y divide-border text-sm">{attrs.map(([k, v]) => <div key={k} className="flex justify-between gap-4 py-2"><dt className="text-muted-foreground">{k}</dt><dd className="text-right">{v}</dd></div>)}</dl></section>}

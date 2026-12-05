@@ -16,6 +16,7 @@ export const Route = createFileRoute('/')({
       'Tu tienda online y ventas por WhatsApp',
       'Crea tu tienda online y vende directo por WhatsApp sin comisiones. Explora el directorio de tiendas activas y la vitrina demo en vivo.',
       'Shopeeclik',
+      'https://shopeeclik.lovable.app/og-image.png',
     ),
   component: LandingPage,
   errorComponent: StoreLoadError,

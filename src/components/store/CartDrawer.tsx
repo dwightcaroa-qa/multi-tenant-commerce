@@ -9,6 +9,7 @@ import { useQuery } from '@tanstack/react-query';
 import { lineKey } from '@/lib/variants';
 import { refreshCartProduct, selectionDetails } from '@/lib/product-options';
 import { readModules } from '@/lib/modules';
+import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 
 export function CartDrawer({ slug = 'segundo-paso' }: { slug?: string }) {
   const { lines: storedLines, open, setOpen, setQty } = useCart();
@@ -54,7 +55,8 @@ export function CartDrawer({ slug = 'segundo-paso' }: { slug?: string }) {
             </div>
             <div className="space-y-3 border-t border-border p-4">
               <div className="flex justify-between text-lg"><span>Subtotal</span><span className="font-bold">{formatCLP(cartTotal(lines))}</span></div>
-              <Button disabled={!data?.store.whatsapp} size="lg" className="w-full uppercase tracking-wider" onClick={() => { if (data) useOrder.getState().show({ storeId: data.store.id, phone: data.store.whatsapp, slug, lines, fromCart: true }); }}>
+              <Button disabled={!data?.store.whatsapp} size="lg" className="w-full bg-whatsapp uppercase tracking-wider text-on-whatsapp hover:bg-whatsapp/90" onClick={() => { if (data) useOrder.getState().show({ storeId: data.store.id, phone: data.store.whatsapp, slug, lines, fromCart: true }); }}>
+                <WhatsAppIcon className="h-4 w-4" />
                 Comprar por WhatsApp
               </Button>
             </div>

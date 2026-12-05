@@ -17,6 +17,7 @@ import { storeTypeLabel } from '@/lib/modules';
 import { formatCLP } from '@/lib/products';
 import type { FeaturedProduct } from '@/lib/store.functions';
 import { advisorWhatsAppUrl } from './ShopeeclikHeader';
+import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 
 export function MetricsStrip({ storeCount, productCount }: { storeCount: number; productCount: number }) {
   const metrics = [
@@ -96,7 +97,7 @@ export function FeaturedProductsSection({ products }: { products: FeaturedProduc
                     </div>
                   )}
                   {product.condition && (
-                    <span className="absolute left-2 top-2 rounded-full bg-brand-indigo px-2.5 py-0.5 text-[11px] font-bold text-primary-foreground shadow-xs">
+                    <span className="absolute left-2 top-2 rounded-full bg-brand-100 px-2.5 py-0.5 text-[11px] font-bold text-brand-700 shadow-xs">
                       {product.condition}
                     </span>
                   )}
@@ -120,9 +121,9 @@ export function FeaturedProductsSection({ products }: { products: FeaturedProduc
               <Link
                 to="/tienda/$slug/producto/$id"
                 params={{ slug: product.storeSlug, id: product.id }}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-surface-low px-4 py-2.5 text-sm font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-whatsapp px-4 py-2.5 text-sm font-bold text-on-whatsapp transition-colors hover:bg-whatsapp/90"
               >
-                <MessageCircle className="h-4 w-4" />
+                <WhatsAppIcon className="h-4 w-4" />
                 <span>Pedir por WhatsApp</span>
               </Link>
             </article>
@@ -208,7 +209,7 @@ export function HowItWorksSection() {
 export function SetupBanner() {
   return (
     <section className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
-      <div className="relative overflow-hidden rounded-3xl border border-border/20 bg-brand-dark p-6 text-brand-dark-foreground shadow-2xl shadow-brand-dark/40 md:p-10">
+      <div className="surface-dark relative overflow-hidden rounded-3xl border border-border/20 bg-brand-dark p-6 text-brand-dark-foreground shadow-2xl shadow-brand-dark/40 md:p-10">
         <div className="pointer-events-none absolute -bottom-20 -right-20 h-96 w-96 rounded-full bg-primary/30 blur-3xl" />
         <div className="pointer-events-none absolute -left-20 -top-20 h-80 w-80 rounded-full bg-brand-indigo-accent/40 blur-3xl" />
 
@@ -216,7 +217,7 @@ export function SetupBanner() {
           <div className="flex max-w-2xl flex-col gap-3">
             <div className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/40 bg-primary/20 px-3.5 py-1 text-xs font-bold text-brand-dark-foreground">
               <Headset className="h-4 w-4 text-brand-lime" />
-              <span>Acompañamiento Gratuito 1 a 1</span>
+              <span className="text-brand-lime">Acompañamiento Gratuito 1 a 1</span>
             </div>
             <h2 className="font-brand text-3xl font-extrabold tracking-tight text-brand-dark-foreground sm:text-4xl">
               ¿Quieres que armemos tu catálogo hoy mismo?
@@ -245,9 +246,9 @@ export function SetupBanner() {
               href={advisorWhatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-primary px-7 py-4 text-center text-[15px] font-bold text-primary-foreground shadow-lg shadow-primary/40 transition-transform hover:scale-[1.02] hover:opacity-95 lg:w-auto"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-whatsapp px-7 py-4 text-center text-[15px] font-bold text-on-whatsapp shadow-lg transition-colors hover:bg-whatsapp/90 lg:w-auto"
             >
-              <MessageCircle className="h-5 w-5" />
+              <WhatsAppIcon className="h-5 w-5" />
               <span>Hablar con un asesor Shopeeclik</span>
             </a>
             <p className="mt-2 text-center text-xs text-brand-dark-muted">Atención directa por WhatsApp</p>

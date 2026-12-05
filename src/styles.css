@@ -139,6 +139,7 @@
   --ink-200: oklch(0.906 0.0177 293.11);
   --ink-100: oklch(0.9492 0.0107 291.95);
   --ink-50: oklch(0.9753 0.0067 295.45);
+  --white: oklch(1 0 0);
   --lime-300: oklch(0.9322 0.1169 120.87);
   --lime-400: oklch(0.902 0.1689 123.81);
   --lime-500: oklch(0.8335 0.1758 124.38);
@@ -227,7 +228,7 @@
   --brand-lime-foreground: var(--lime-300);
   --brand-amber: var(--warning);
   --brand-dark: var(--ink-950);
-  --brand-dark-foreground: var(--ink-50);
+  --brand-dark-foreground: var(--white);
   --brand-dark-muted: var(--ink-300);
   --chart-1: var(--brand-300);
   --chart-2: var(--lime-400);
@@ -242,6 +243,13 @@
   --sidebar-accent-foreground: var(--brand-100);
   --sidebar-border: oklch(1 0 0 / 0.14);
   --sidebar-ring: var(--brand-300);
+}
+
+.surface-dark {
+  --brand-dark: var(--ink-950);
+  --brand-dark-foreground: var(--white);
+  --brand-dark-muted: var(--ink-300);
+  --brand-lime: var(--lime-400);
 }
 
 @layer base {

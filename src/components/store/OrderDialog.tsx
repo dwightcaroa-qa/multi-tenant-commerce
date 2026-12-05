@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { create } from 'zustand';
 import { MessageCircle, Copy, Loader2 } from 'lucide-react';
+import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -55,7 +56,7 @@ export function OrderDialog() {
           <DialogDescription>Para concretar la compra, escríbenos por WhatsApp y coordinamos la transferencia bancaria y la entrega.</DialogDescription>
         </DialogHeader>
         <p className="text-center text-2xl font-semibold">+{checkout?.phone}</p>
-        <Button asChild size="lg"><a href={done.url} target="_blank" rel="noopener noreferrer"><MessageCircle />Escribir por WhatsApp</a></Button>
+        <Button asChild size="lg" className="bg-whatsapp text-on-whatsapp hover:bg-whatsapp/90"><a href={done.url} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />Escribir por WhatsApp</a></Button>
         <Button variant="outline" onClick={() => { void navigator.clipboard.writeText(message).then(() => toast.success('Mensaje copiado. Pégalo en WhatsApp.'), () => toast.error('No se pudo copiar.')); }}><Copy />Copiar detalle del pedido</Button>
         <p className="text-sm text-muted-foreground">Tu pedido queda reservado mientras coordinamos el pago.</p>
       </> : <>

@@ -14,7 +14,6 @@ import {
   Search,
   Copy,
   Check,
-  MessageCircle,
   MoreHorizontal,
   ShieldCheck,
   ShoppingBag,
@@ -26,6 +25,7 @@ import { readModules, type ModuleConfig } from '@/lib/modules';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
@@ -598,10 +598,10 @@ function MasterPanel() {
                               href={`https://wa.me/${s.whatsapp}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition hover:text-success"
+                              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-whatsapp px-3 py-1.5 text-xs font-semibold text-on-whatsapp transition-colors hover:bg-whatsapp/90"
                               title="Abrir conversación de WhatsApp"
                             >
-                              <MessageCircle className="h-3.5 w-3.5 text-success" />
+                              <WhatsAppIcon className="h-4 w-4" />
                               <span>+{s.whatsapp}</span>
                             </a>
                           )}
