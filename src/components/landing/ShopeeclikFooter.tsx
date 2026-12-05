@@ -49,7 +49,7 @@ export function ShopeeclikFooter({ stores }: { stores: DirectoryStore[] }) {
               <li><Link to="/auth" search={{ redirect: '/admin' }} className="transition-colors hover:text-primary">Acceso para tiendas</Link></li>
               <li><Link to="/perfil" className="transition-colors hover:text-primary">Mi perfil</Link></li>
               <li>
-                <a href={advisorWhatsAppUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-whatsapp px-3 py-2 text-on-whatsapp transition-colors hover:bg-whatsapp/90">
+                <a href={advisorWhatsAppUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-ink-950 underline underline-offset-4 transition-colors hover:text-brand-600">
                   <WhatsAppIcon className="h-4 w-4" />
                   Atención por WhatsApp
                 </a>

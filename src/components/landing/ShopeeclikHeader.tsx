@@ -48,7 +48,7 @@ export function ShopeeclikHeader({ active = 'inicio' }: { active?: 'inicio' | 'd
             href={advisorWhatsAppUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden min-h-11 items-center gap-1.5 rounded-lg bg-whatsapp px-3.5 py-2 text-[13px] font-semibold text-on-whatsapp transition-colors hover:bg-whatsapp/90 sm:inline-flex"
+            className="hidden min-h-11 items-center gap-1.5 rounded-lg border border-whatsapp bg-transparent px-3.5 py-2 text-[13px] font-semibold text-ink-950 transition-colors hover:bg-brand-50 sm:inline-flex"
           >
             <WhatsAppIcon className="h-4 w-4" />
             <span>Asesor WhatsApp</span>
@@ -85,7 +85,7 @@ export function ShopeeclikHeader({ active = 'inicio' }: { active?: 'inicio' | 'd
               href={advisorWhatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-whatsapp px-4 py-2.5 text-sm font-semibold text-on-whatsapp transition-colors hover:bg-whatsapp/90"
+              className="mt-1 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-whatsapp bg-transparent px-4 py-2.5 text-sm font-semibold text-ink-950 transition-colors hover:bg-brand-50"
             >
               <WhatsAppIcon className="h-4 w-4" />
               <span>Asesor WhatsApp</span>
