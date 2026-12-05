@@ -1217,7 +1217,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
           if (!open && !busy) setEditing(null);
         }}
       >
-        <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto rounded-2xl">
+        <DialogContent className="max-h-[92vh] max-w-2xl overflow-x-hidden overflow-y-auto rounded-2xl [&_.sr-only]:left-0">
           <DialogHeader>
             <DialogTitle>{editing?.brand ? "Editar producto" : "Nuevo producto"}</DialogTitle>
           </DialogHeader>
