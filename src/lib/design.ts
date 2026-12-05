@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 
 export const displayFonts = ['Archivo Black', 'Bebas Neue', 'Playfair Display', 'Anton', 'Abril Fatface', 'Space Grotesk'] as const;
 export const bodyFonts = ['Manrope', 'DM Sans', 'Lora', 'Work Sans', 'Karla', 'Nunito Sans'] as const;
-export const fontsHref = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Archivo+Black&family=Bebas+Neue&family=Playfair+Display:wght@700&family=Anton&family=Abril+Fatface&family=Space+Grotesk:wght@700&family=Manrope:wght@400;600;700&family=DM+Sans:wght@400;600;700&family=Lora:wght@400;600&family=Work+Sans:wght@400;600&family=Karla:wght@400;600&family=Nunito+Sans:wght@400;600;700&display=swap';
+export const fontsHref = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Archivo+Black&family=Bebas+Neue&family=Playfair+Display:wght@700&family=Anton&family=Abril+Fatface&family=Space+Grotesk:wght@700&family=Manrope:wght@400;600;700&family=DM+Sans:wght@400;600;700&family=Lora:wght@400;600&family=Work+Sans:wght@400;600&family=Karla:wght@400;600&family=Nunito+Sans:wght@400;600;700&display=swap';
 
 export const defaultDesign = {
   storeName: 'Segundo Paso',

@@ -8,7 +8,8 @@ Fecha de consolidación: 2026-12-05. Este documento combina el plan de mejoras d
 
 - **Flujo de ramas Lovable:** documentado en `README.md`; el PR #3 se integró en `main`. Se mantiene el acuerdo de revisión mediante PR porque el repositorio privado no permite protección de ramas.
 - **Tienda y cuenta QA:** tienda `Shopeeclick QA` creada en el backend actual de producción; el usuario confirmó que pudo acceder con una cuenta distinta de la maestra. No se han creado pedidos ni enviado mensajes de WhatsApp.
-- **Publicación pública desactualizada:** se resolvió al publicar la versión actual. La alineación del dominio canónico y de la documentación sigue pendiente.
+- **Publicación pública desactualizada:** se resolvió al publicar la versión actual. El dominio canónico `https://shopeeclik.lovable.app` está confirmado; la referencia antigua del README se actualizará en H1.
+- **H0 — línea base y decisiones:** completado y mergeado mediante el PR #4. La evidencia está en [`docs/baseline.md`](./baseline.md) y las decisiones en [`docs/decisiones.md`](./decisiones.md).
 - **Guía de marca inicial:** disponible en la rama `feat/shopeeclick-branding`, commit `dfe2bdb`, sin PR ni merge a `main`: [guía de marca](<./Shopeeclik guía de marca, dirección B (Crece contigo).md>).
 
 ### Capacidades existentes que el plan debe reutilizar
@@ -37,14 +38,14 @@ Resolver en H0 o conservar como pendientes con responsable:
 | Decisión | Estado |
 | --- | --- |
 | Modelo de precios y qué significa exactamente “sin comisión” | Pendiente |
-| Dominio canónico: dominio propio frente a dominio Lovable; URL base para compartir | Pendiente |
+| Dominio canónico | Resuelto: `https://shopeeclik.lovable.app`; ver [`docs/decisiones.md`](./decisiones.md) |
 | País y moneda objetivo; el plan original propone CLP, pero debe confirmarse | Pendiente |
 | Métodos de pago que se ofrecerán y cuáles ocurren fuera de Shopeeclik | Pendiente |
 | Términos, privacidad, contacto y redes oficiales | Pendiente |
 | Alcance de soporte y mensajes comerciales | Pendiente |
 | Confirmación legal del nombre Shopeeclik y del logo antes de invertir en la marca final | Pendiente |
 
-El `README.md` todavía enumera `codigo56.lovable.app` como aplicación publicada. Verificar y actualizarlo cuando se confirme el dominio canónico.
+El dominio canónico ya está confirmado, pero el `README.md` todavía enumera `codigo56.lovable.app`; actualizar la referencia en H1.
 
 ## 3. Hitos
 
@@ -52,8 +53,8 @@ Esfuerzo orientativo: S = menos de un día; M = 1–3 días; L = más de 3 días
 
 | Hito | Foco | Esfuerzo | Estado | Depende de | Rama propuesta |
 | --- | --- | --- | --- | --- | --- |
-| H0 | Línea base y decisiones | S | Pendiente | — | `docs/baseline-decisions` |
-| H0.5 | Identidad de marca | M | Guía creada; implementación pendiente | H0 | `feat/shopeeclick-branding` |
+| H0 | Línea base y decisiones | S | Completado (PR #4) | — | `docs/baseline-decisions` |
+| H0.5 | Identidad de marca | M | En progreso: tokens e interfaz; activos de logo pospuestos | H0 | `feat/shopeeclick-branding` |
 | H1 | Higiene de datos y confianza | S | Pendiente | H0 | `feat/public-data-hygiene` |
 | H2 | Estructura y copy de landing | M | Pendiente | H0, H1 | `feat/landing-content` |
 | H3 | Conversión, acceso y onboarding | M | Pendiente | H2 | `feat/conversion-onboarding` |
@@ -85,16 +86,17 @@ Esfuerzo orientativo: S = menos de un día; M = 1–3 días; L = más de 3 días
 
 **Fuente de verdad actual:** [guía de marca](<./Shopeeclik guía de marca, dirección B (Crece contigo).md>) en `feat/shopeeclick-branding`. No crear una segunda guía divergente. Si se normaliza su nombre o ubicación, conservar una única fuente de verdad y actualizar los enlaces.
 
+**Alcance acordado:** aplicar la paleta, tipografía y componentes compartidos. El logo, favicon, apple-touch-icon e imagen Open Graph quedan pospuestos hasta validar legalmente el nombre y aprobar el diseño.
+
 **Trabajo**
 
 - Aplicar los tokens de color, tipografía, radios, sombras y espaciado al sistema de estilos existente.
-- Crear y probar el componente de logo y las variantes necesarias; preparar favicon, apple-touch-icon e imagen Open Graph.
 - Cargar Plus Jakarta Sans y JetBrains Mono conforme a la guía y a las políticas de privacidad del proyecto.
 - Alinear landing, autenticación, navegación y paneles sin sustituir la marca propia de cada tienda.
 - Añadir a las instrucciones del repositorio una referencia a la guía para los cambios futuros de interfaz.
-- Validar contraste AA; verificar el nombre antes de cerrar el logo definitivo.
+- Validar contraste AA; conservar la identidad configurable de cada tienda.
 
-**Aceptación:** los tokens son la fuente visual compartida; logo y componentes funcionan en fondos claros y oscuros; no se cambia la identidad de los tenants.
+**Aceptación:** los tokens son la fuente visual compartida; los componentes usan la paleta y tipografía acordadas; no se cambia la identidad de los tenants. Los activos definitivos de marca requieren una validación posterior.
 
 ### H1. Higiene de datos y confianza
 

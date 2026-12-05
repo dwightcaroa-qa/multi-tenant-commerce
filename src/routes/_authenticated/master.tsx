@@ -311,7 +311,7 @@ function MasterPanel() {
                 de {totalStores} registradas en el sistema
               </p>
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-success/10 text-success">
               <Store className="h-5 w-5" />
             </div>
           </CardContent>
@@ -330,7 +330,7 @@ function MasterPanel() {
                 Plantillas activas de referencia
               </p>
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-warning/10 text-warning">
               <Sparkles className="h-5 w-5" />
             </div>
           </CardContent>
@@ -349,7 +349,7 @@ function MasterPanel() {
                 Procesados vía WhatsApp
               </p>
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
               <ShoppingBag className="h-5 w-5" />
             </div>
           </CardContent>
@@ -363,8 +363,8 @@ function MasterPanel() {
               </p>
               <div className="mt-1 flex items-center gap-2">
                 <span className="relative flex h-2.5 w-2.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75"></span>
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-success"></span>
                 </span>
                 <h2 className="text-2xl font-bold tracking-tight text-foreground">
                   Operativo
@@ -374,7 +374,7 @@ function MasterPanel() {
                 Supabase & RPCs en línea
               </p>
             </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-success/10 text-success">
               <ShieldCheck className="h-5 w-5" />
             </div>
           </CardContent>
@@ -467,7 +467,7 @@ function MasterPanel() {
               <button
                 type="button"
                 onClick={() => setStatusFilter('todas')}
-                className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${statusFilter === 'todas'
+                className={`min-h-11 rounded-md px-3 py-2 font-medium transition cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring ${statusFilter === 'todas'
                   ? 'bg-background text-foreground shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'
                   }`}
@@ -477,8 +477,8 @@ function MasterPanel() {
               <button
                 type="button"
                 onClick={() => setStatusFilter('activas')}
-                className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${statusFilter === 'activas'
-                  ? 'bg-background text-emerald-600 dark:text-emerald-400 shadow-xs'
+                className={`min-h-11 rounded-md px-3 py-2 font-medium transition cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring ${statusFilter === 'activas'
+                  ? 'bg-background text-success shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'
                   }`}
               >
@@ -487,8 +487,8 @@ function MasterPanel() {
               <button
                 type="button"
                 onClick={() => setStatusFilter('inactivas')}
-                className={`rounded-md px-2.5 py-1 font-medium transition cursor-pointer ${statusFilter === 'inactivas'
-                  ? 'bg-background text-amber-600 dark:text-amber-400 shadow-xs'
+                className={`min-h-11 rounded-md px-3 py-2 font-medium transition cursor-pointer focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring ${statusFilter === 'inactivas'
+                  ? 'bg-background text-warning shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'
                   }`}
               >
@@ -502,13 +502,13 @@ function MasterPanel() {
                 placeholder="Buscar por nombre, slug o email..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="pl-9 pr-8 h-9 text-sm"
+                className="pl-9 pr-12 h-11 text-sm"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground"
+                  className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                   aria-label="Limpiar búsqueda"
                 >
                   ✕
@@ -555,7 +555,7 @@ function MasterPanel() {
                             {isDemo && (
                               <Badge
                                 variant="outline"
-                                className="border-amber-500/40 bg-amber-500/10 text-[10px] text-amber-700 dark:text-amber-300 font-semibold"
+                                className="border-warning/40 bg-warning/10 text-[10px] text-warning font-semibold"
                               >
                                 {s.slug === demoStore.slug ? 'Demo Oficial' : 'Plantilla Demo'}
                               </Badge>
@@ -566,11 +566,11 @@ function MasterPanel() {
                             <button
                               type="button"
                               onClick={() => copyLink(s.slug)}
-                              className="cursor-pointer text-muted-foreground transition hover:text-foreground"
+                              className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                               title="Copiar URL completa de la tienda"
                             >
                               {copiedSlug === s.slug ? (
-                                <Check className="h-3 w-3 text-emerald-500" />
+                                <Check className="h-3 w-3 text-success" />
                               ) : (
                                 <Copy className="h-3 w-3" />
                               )}
@@ -598,10 +598,10 @@ function MasterPanel() {
                               href={`https://wa.me/${s.whatsapp}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition hover:text-emerald-600 dark:hover:text-emerald-400"
+                              className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition hover:text-success"
                               title="Abrir conversación de WhatsApp"
                             >
-                              <MessageCircle className="h-3.5 w-3.5 text-emerald-500" />
+                              <MessageCircle className="h-3.5 w-3.5 text-success" />
                               <span>+{s.whatsapp}</span>
                             </a>
                           )}
@@ -621,14 +621,14 @@ function MasterPanel() {
                         </div>
                       </TableCell>
 
-                      {/* Acceso Switch Column - Emerald Green Active Toggle */}
+                      {/* Acceso Switch Column */}
                       <TableCell className="align-top">
                         <div className="flex items-center gap-2">
                           <Switch
                             aria-label={`Acceso administrador ${s.name}`}
                             checked={!s.admin_access_suspended}
                             disabled={busy}
-                            className="data-[state=checked]:bg-emerald-600 dark:data-[state=checked]:bg-emerald-500 focus-visible:ring-emerald-500"
+                            className="data-[state=checked]:bg-success focus-visible:ring-ring"
                             onCheckedChange={(active) => {
                               if (
                                 !active &&
@@ -645,8 +645,8 @@ function MasterPanel() {
                           />
                           <span
                             className={`text-xs font-semibold ${!s.admin_access_suspended
-                              ? 'text-emerald-600 dark:text-emerald-400'
-                              : 'text-amber-600 dark:text-amber-400'
+                              ? 'text-success'
+                              : 'text-warning'
                               }`}
                           >
                             {!s.admin_access_suspended ? 'Activo' : 'Suspendido'}
@@ -657,7 +657,7 @@ function MasterPanel() {
                       {/* Acciones Column */}
                       <TableCell className="pr-6 text-right align-top">
                         <div className="flex items-center justify-end gap-1.5">
-                          <Button asChild size="sm" className="h-8 gap-1 shadow-xs">
+                          <Button asChild size="sm" className="gap-1 shadow-xs">
                             <Link to="/admin" search={{ storeId: s.id }}>
                               <Settings className="h-3.5 w-3.5" />
                               <span className="hidden lg:inline">Administrar</span>

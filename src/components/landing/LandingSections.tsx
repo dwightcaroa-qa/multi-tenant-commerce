@@ -187,7 +187,7 @@ export function HowItWorksSection() {
                 <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${step.iconStyle}`}>
                   <Icon className="h-6 w-6" />
                 </div>
-                <span className="font-mono text-3xl font-bold text-brand-surface-highest">{step.number}</span>
+                <span className="font-mono text-3xl font-bold text-brand-600">{step.number}</span>
               </div>
               <div>
                 <h3 className="text-lg font-bold text-brand-indigo">{step.title}</h3>
