@@ -50,3 +50,11 @@ use the editor.
 - Visit analytics use per-store anonymous 30-minute tokens, atomic deduplication and daily counters in Chile time; only manages_store-scoped authenticated reads expose stats, so public tracking never exposes tenant analytics or visitor identity.
 - Bulk variant entry expands dynamic axes into individual combinations in the shared editor and skips existing pooled choices; this preserves existing IDs, stock and reservations without changing tenant persistence or order logic.
 - Shopeeclik's shared visual system follows the single source of truth in [the brand guide](<docs/Shopeeclik guía de marca, dirección B (Crece contigo).md>); keep tenant-specific storefront branding intact, and do not treat the proposed logo as final before approval.
+
+## Marca y UI
+
+- Antes de tocar cualquier interfaz, lee docs/brand.md. Es la fuente de verdad de colores, tipografía, logo y tono de Shopeeclik.
+- Usa solo los tokens definidos allí; no escribas colores ni fuentes sueltas en componentes.
+- Un solo botón primario por vista. Los botones que abren WhatsApp usan --whatsapp con texto --on-whatsapp.
+- No inventes cifras, testimonios, precios ni textos legales: deja un TODO y pregunta.
+- Verifica contraste AA con axe antes de dar un cambio por terminado.
