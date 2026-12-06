@@ -1,4 +1,5 @@
 import type { Product } from './products';
+import { productSizes, sizeKey } from './product-sizes';
 
 export type Variant = { id: string; label: string; options?: Record<string, string>; stock: number; reserved?: number; price?: number | null };
 export const LOW_STOCK = 3;
@@ -18,13 +19,17 @@ export const lineKey = (p: Pick<Product, 'id' | 'variant_id' | 'selected_options
   return options.length ? `${base}:${JSON.stringify(options)}` : base;
 };
 
-export type Filters = { min?: number | undefined; max?: number | undefined; options: Record<string, string>; attributes: Record<string, string> };
+export type Filters = { size?: string | undefined; min?: number | undefined; max?: number | undefined; options: Record<string, string>; attributes: Record<string, string> };
 export type Sort = 'nuevos' | 'precio-asc' | 'precio-desc';
 
-export function filterProducts(list: Product[], f: Filters, sort: Sort) {
+export function filterProducts(list: Product[], f: Filters, sort: Sort, configuredAxes: string[] = []) {
   const out = list.filter(p => {
     if (f.min != null && p.price < f.min) return false;
     if (f.max != null && p.price > f.max) return false;
+    if (f.size) {
+      const wanted = sizeKey(f.size);
+      if (!productSizes(p, configuredAxes).some(s => sizeKey(s) === wanted)) return false;
+    }
     for (const [axis, value] of Object.entries(f.options)) {
       if (!value) continue;
       if (!variantsOf(p).some(v => v.options?.[axis] === value && variantAvailable(v) > 0)) return false;
