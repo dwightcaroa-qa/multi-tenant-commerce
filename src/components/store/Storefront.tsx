@@ -10,6 +10,7 @@ import { formatCLP, type Category } from "@/lib/products";
 import { useCart, cartCount } from "@/stores/cart";
 import { designStyle } from "@/lib/design";
 import { isModuleOn, readModules } from "@/lib/modules";
+import { availableSizes, isSizeAxis } from "@/lib/product-sizes";
 import { filterProducts, filterValues, productAvailable, type Filters, type Sort } from "@/lib/variants";
 import hero from "@/assets/hero.jpg";
 import { StoreVisitTracker } from './StoreVisitTracker';
@@ -31,14 +32,23 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
   const filtersOn = isModuleOn(mods, 'filtros');
   const variantsOn = isModuleOn(mods, 'variantes');
   const axes = variantsOn ? (readModules(mods)['variantes']?.axes ?? []) : [];
+  const otherAxes = axes.filter((a) => !isSizeAxis(a));
   const fields = isModuleOn(mods, 'atributos') ? catalog.store.product_fields : [];
+  const otherFields = fields.filter((f) => !isSizeAxis(f));
   const [filters, setFilters] = useState<Filters>({ options: {}, attributes: {} });
   const [sort, setSort] = useState<Sort>('nuevos');
+  const sizes = availableSizes(products, axes);
   const base = products.filter(
     (p) => (cat === "todo" || p.category === cat) && `${p.brand} ${p.model}`.toLowerCase().includes(q.toLowerCase()),
   );
-  const list = filtersOn ? filterProducts(base, filters, sort) : base;
-  const values = filterValues(products, axes, fields);
+  const list = filtersOn ? filterProducts(base, filters, sort, axes) : base;
+  const values = filterValues(products, otherAxes, otherFields);
+  const hasActiveFilters = Boolean(
+    cat !== 'todo' || q.trim() || filters.size || filters.min != null || filters.max != null ||
+    Object.values(filters.options).some(Boolean) || Object.values(filters.attributes).some(Boolean) || sort !== 'nuevos',
+  );
+  const clearFilters = () => { setCat('todo'); setQ(''); setFilters({ options: {}, attributes: {} }); setSort('nuevos'); };
+  const parsePrice = (raw: string) => { const n = Number(raw); return raw.trim() !== '' && Number.isFinite(n) && n >= 0 ? n : undefined; };
   const pick = (c: Category | "todo") => { setCat(c); setMenuOpen(false); document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" }); };
   const navItems = [...categories, { id: "about" as const, label: "Sobre Nosotros" }];
 
@@ -107,15 +117,33 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
           </div>
         </div>
         {filtersOn && <div className="mb-8 flex flex-wrap items-end gap-3 text-sm">
-          <label className="space-y-1"><span className="block">Precio mínimo</span><input type="number" min={0} className="h-10 w-28 rounded-md border border-input bg-background px-2" value={filters.min ?? ''} onChange={e => setFilters({ ...filters, min: e.target.value ? Number(e.target.value) : undefined })} /></label>
-          <label className="space-y-1"><span className="block">Precio máximo</span><input type="number" min={0} className="h-10 w-28 rounded-md border border-input bg-background px-2" value={filters.max ?? ''} onChange={e => setFilters({ ...filters, max: e.target.value ? Number(e.target.value) : undefined })} /></label>
-          {axes.map(a => values.options[a]?.length ? <label key={a} className="space-y-1"><span className="block capitalize">{a}</span><select className="h-10 rounded-md border border-input bg-background px-2" value={filters.options[a] ?? ''} onChange={e => setFilters({ ...filters, options: { ...filters.options, [a]: e.target.value } })}><option value="">Todas</option>{values.options[a]?.map(v => <option key={v}>{v}</option>)}</select></label> : null)}
-          {fields.map(f => values.attributes[f]?.length ? <label key={f} className="space-y-1"><span className="block">{f}</span><select className="h-10 rounded-md border border-input bg-background px-2" value={filters.attributes[f] ?? ''} onChange={e => setFilters({ ...filters, attributes: { ...filters.attributes, [f]: e.target.value } })}><option value="">Todos</option>{values.attributes[f]?.map(v => <option key={v}>{v}</option>)}</select></label> : null)}
-          <label className="space-y-1"><span className="block">Ordenar</span><select className="h-10 rounded-md border border-input bg-background px-2" value={sort} onChange={e => setSort(e.target.value as Sort)}><option value="nuevos">Más nuevos</option><option value="precio-asc">Precio: menor a mayor</option><option value="precio-desc">Precio: mayor a menor</option></select></label>
-          <Button variant="ghost" onClick={() => { setFilters({ options: {}, attributes: {} }); setSort('nuevos'); }}>Limpiar</Button>
+          {sizes.length > 0 && (
+            <label className="space-y-1">
+              <span className="block">Talla</span>
+              <select className="h-11 rounded-md border border-input bg-background px-3 text-foreground" value={filters.size ?? ''} onChange={e => setFilters({ ...filters, size: e.target.value || undefined })}>
+                <option value="">Todas las tallas</option>
+                {sizes.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </label>
+          )}
+          <label className="space-y-1"><span className="block">Precio mínimo</span><input type="number" min={0} className="h-11 w-28 rounded-md border border-input bg-background px-3 text-foreground" value={filters.min ?? ''} onChange={e => setFilters({ ...filters, min: parsePrice(e.target.value) })} /></label>
+          <label className="space-y-1"><span className="block">Precio máximo</span><input type="number" min={0} className="h-11 w-28 rounded-md border border-input bg-background px-3 text-foreground" value={filters.max ?? ''} onChange={e => setFilters({ ...filters, max: parsePrice(e.target.value) })} /></label>
+          {otherAxes.map(a => values.options[a]?.length ? <label key={a} className="space-y-1"><span className="block capitalize">{a}</span><select className="h-11 rounded-md border border-input bg-background px-3 text-foreground" value={filters.options[a] ?? ''} onChange={e => setFilters({ ...filters, options: { ...filters.options, [a]: e.target.value } })}><option value="">Todas</option>{values.options[a]?.map(v => <option key={v}>{v}</option>)}</select></label> : null)}
+          {otherFields.map(f => values.attributes[f]?.length ? <label key={f} className="space-y-1"><span className="block">{f}</span><select className="h-11 rounded-md border border-input bg-background px-3 text-foreground" value={filters.attributes[f] ?? ''} onChange={e => setFilters({ ...filters, attributes: { ...filters.attributes, [f]: e.target.value } })}><option value="">Todos</option>{values.attributes[f]?.map(v => <option key={v}>{v}</option>)}</select></label> : null)}
+          <label className="space-y-1"><span className="block">Ordenar</span><select className="h-11 rounded-md border border-input bg-background px-3 text-foreground" value={sort} onChange={e => setSort(e.target.value as Sort)}><option value="nuevos">Más nuevos</option><option value="precio-asc">Precio: menor a mayor</option><option value="precio-desc">Precio: mayor a menor</option></select></label>
+          <Button variant="ghost" className="h-11" onClick={clearFilters}>Limpiar</Button>
         </div>}
         {list.length === 0 ? (
-          <p className="py-20 text-center text-muted-foreground">No hay productos en esta categoría por ahora.</p>
+          <div className="py-16 text-center">
+            <p className="text-muted-foreground">
+              {products.length === 0
+                ? 'No hay productos disponibles por ahora.'
+                : filters.size
+                  ? `No encontramos productos en talla ${filters.size} con los filtros seleccionados.`
+                  : 'No encontramos productos que coincidan con los filtros seleccionados.'}
+            </p>
+            {hasActiveFilters && <Button variant="outline" className="mt-4 h-11" onClick={clearFilters}>Limpiar filtros</Button>}
+          </div>
         ) : (
           <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
             {list.map((p) => { const units = productAvailable(p); return (

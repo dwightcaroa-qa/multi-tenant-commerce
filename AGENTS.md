@@ -49,6 +49,7 @@ use the editor.
 - Public product options are normalized in a shared browser-safe module; slash-separated choices retain the existing variant ID and pooled stock, while selected values identify cart lines and persist in order notes without changing authoritative RPC prices or reservations.
 - Visit analytics use per-store anonymous 30-minute tokens, atomic deduplication and daily counters in Chile time; only manages_store-scoped authenticated reads expose stats, so public tracking never exposes tenant analytics or visitor identity.
 - Bulk variant entry expands dynamic axes into individual combinations in the shared editor and skips existing pooled choices; this preserves existing IDs, stock and reservations without changing tenant persistence or order logic.
+- Storefront size filtering extracts and normalizes sizes in `src/lib/product-sizes.ts` across variants, attributes, size fields, badges and titles without duplicating the `talla` variant axis; this keeps size discovery consistent across tenants regardless of how products store sizes.
 - Shopeeclik's shared visual system follows the single source of truth in [the brand guide](<docs/Shopeeclik guía de marca, dirección B (Crece contigo).md>); keep tenant-specific storefront branding intact, and do not treat the proposed logo as final before approval.
 
 ## Marca y UI
