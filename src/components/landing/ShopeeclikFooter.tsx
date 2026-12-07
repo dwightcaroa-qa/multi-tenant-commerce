@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { demoStore } from '@/lib/demo-store';
 import type { DirectoryStore } from '@/lib/store.functions';
 import { advisorWhatsAppUrl, ShopeeclikLogo } from './ShopeeclikHeader';
@@ -48,7 +49,8 @@ export function ShopeeclikFooter({ stores }: { stores: DirectoryStore[] }) {
               <li><Link to="/auth" search={{ redirect: '/admin' }} className="transition-colors hover:text-primary">Acceso para tiendas</Link></li>
               <li><Link to="/perfil" className="transition-colors hover:text-primary">Mi perfil</Link></li>
               <li>
-                <a href={advisorWhatsAppUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-primary">
+                <a href={advisorWhatsAppUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-ink-950 underline underline-offset-4 transition-colors hover:text-brand-600">
+                  <WhatsAppIcon className="h-4 w-4" />
                   Atención por WhatsApp
                 </a>
               </li>

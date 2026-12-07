@@ -21,4 +21,4 @@
 - [ ] Uniform public product cards across tenants and separate size/color selection carried through cart and WhatsApp.
 
 - [x] Add isolated store visit counts to seller and master panels; verify public recording and restricted reads.
-- [ ] Add batch size/color combinations in the shared product editor and verify authenticated saving and public choices.
+- [x] Add batch size/color combinations in the shared product editor; authenticated saving and public choices verified with a temporary product, then removed.

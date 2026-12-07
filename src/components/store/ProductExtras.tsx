@@ -49,7 +49,7 @@ export function VariantsEditor({
   return (
     <fieldset className="space-y-2">
       <legend className="font-medium">Variantes</legend>
-      <Button type="button" variant="outline" size="sm" aria-expanded={batchOpen} onClick={() => setBatchOpen(!batchOpen)}><Plus />Crear combinaciones</Button>
+      <Button type="button" variant="outline" size="sm" className="min-h-11" aria-expanded={batchOpen} onClick={() => setBatchOpen(!batchOpen)}><Plus />Crear combinaciones</Button>
       {batchOpen && <div className="space-y-3 border-y border-border py-4">
         {hasSize && !hasColor && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={includeColor} onChange={e => setIncludeColor(e.target.checked)} />Incluir color</label>}
         <div className="grid gap-3 sm:grid-cols-2">
@@ -58,7 +58,7 @@ export function VariantsEditor({
           <label className="space-y-1 text-sm"><span>Precio por combinación (opcional)</span><Input aria-label="Precio por combinación" type="number" min={0} placeholder="Precio del producto" value={batchPrice} onChange={e => setBatchPrice(e.target.value)} /></label>
         </div>
         {combinations.length > 0 && <p className="text-sm text-muted-foreground">{missing.length} combinaciones nuevas · {combinations.length - missing.length} existentes · {validBatch ? missing.length * stock : 0} unidades nuevas</p>}
-        <Button type="button" className="h-auto min-h-9 max-w-full whitespace-normal" disabled={!missing.length || !validBatch} onClick={() => {
+        <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal" disabled={!missing.length || !validBatch} onClick={() => {
           onChange(appendBatchVariants(value, missing, names, stock, price, () => crypto.randomUUID()));
           setNotice(`${missing.length} combinaciones agregadas`);
         }}><Plus />Agregar combinaciones{missing.length > 0 ? ` (${missing.length})` : ""}</Button>

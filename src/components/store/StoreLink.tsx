@@ -31,10 +31,10 @@ export function StoreLink({ slug }: { slug: string }) {
   return (
     <section
       aria-labelledby="store-link-title"
-      className="mt-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex sm:items-center sm:gap-5"
+      className="mt-5 rounded-2xl border border-border bg-card p-4 shadow-sm sm:flex sm:items-center sm:gap-5"
     >
       <div className="min-w-0 flex-1">
-        <h2 id="store-link-title" className="text-sm font-semibold text-slate-900">
+        <h2 id="store-link-title" className="text-sm font-semibold text-foreground">
           Enlace público de tu tienda
         </h2>
         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -43,7 +43,7 @@ export function StoreLink({ slug }: { slug: string }) {
             readOnly
             value={url}
             onFocus={(e) => e.currentTarget.select()}
-            className="min-w-0 basis-full bg-slate-50 sm:basis-0 sm:flex-1"
+            className="min-w-0 basis-full bg-muted sm:basis-0 sm:flex-1"
           />
           <Button type="button" disabled={!url || copying} onClick={() => void copy()}>
             {copied ? <Check /> : <Copy />}

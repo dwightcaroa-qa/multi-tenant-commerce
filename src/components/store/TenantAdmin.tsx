@@ -68,7 +68,7 @@ const palettes = [
 function SectionCard({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <section
-      className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 ${className}`}
+      className={`rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6 ${className}`}
     >
       {children}
     </section>
@@ -100,7 +100,7 @@ function UploadTile({
 
   return (
     <label
-      className={`group relative flex min-h-40 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed p-4 text-center transition ${dragging ? "border-primary bg-primary/5" : "border-slate-200 hover:border-primary/50"}`}
+      className={`group relative flex min-h-40 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed p-4 text-center transition ${dragging ? "border-primary bg-primary/5" : "border-border hover:border-primary/50"}`}
       onDragOver={(event) => {
         event.preventDefault();
         setDragging(true);
@@ -119,7 +119,7 @@ function UploadTile({
         <div className="absolute inset-0 bg-slate-950/35 transition group-hover:bg-slate-950/50" />
       ) : null}
       <span
-        className={`relative z-10 flex flex-col items-center gap-2 ${preview ? "text-white" : "text-slate-600"}`}
+        className={`relative z-10 flex flex-col items-center gap-2 ${preview ? "text-white" : "text-muted-foreground"}`}
       >
         {preview ? <Camera className="h-6 w-6" /> : <Upload className="h-6 w-6 text-primary" />}
         <span className="font-semibold">{preview ? `Cambiar ${title.toLowerCase()}` : title}</span>
@@ -488,7 +488,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
       <StoreLink key={data.store.slug} slug={data.store.slug} />
       <StoreVisitsPanel key={storeId} storeId={storeId} />
 
-      <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
+      <div className="mt-8 rounded-2xl border border-border bg-card p-2 shadow-sm">
         <div
           role="tablist"
           aria-label="Administración de tienda"
@@ -503,7 +503,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                 role="tab"
                 aria-selected={tab === item.id}
                 onClick={() => setTab(item.id)}
-                className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition ${tab === item.id ? "bg-slate-900 text-white shadow-sm" : "text-slate-600 hover:bg-slate-100"}`}
+                className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition ${tab === item.id ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
               >
                 <Icon className="h-4 w-4" />
                 {item.label}
@@ -521,8 +521,8 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                 <p className="text-sm font-semibold uppercase tracking-wide text-primary">
                   Tu escaparate
                 </p>
-                <h2 className="mt-1 text-2xl font-bold text-slate-900">Catálogo</h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <h2 className="mt-1 text-2xl font-bold text-foreground">Catálogo</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
                   {productCount} productos publicados en {data.categories.length} categorías
                 </p>
               </div>
@@ -535,7 +535,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
               {data.categories.map((category) => (
                 <span
                   key={category.id}
-                  className="inline-flex items-center gap-1 rounded-full bg-slate-100 py-1.5 pl-3 pr-1 text-sm font-medium text-slate-700"
+                  className="inline-flex items-center gap-1 rounded-full bg-muted py-1.5 pl-3 pr-1 text-sm font-medium text-foreground"
                 >
                   {category.label}
                   {category.id !== "todo" && (
@@ -558,7 +558,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                           }, "Categoría eliminada");
                         }
                       }}
-                      className="rounded-full p-1 text-slate-500 hover:bg-white hover:text-red-600 disabled:opacity-30"
+                      className="min-h-11 min-w-11 rounded-full p-1 text-muted-foreground hover:bg-card hover:text-destructive disabled:opacity-30"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -568,7 +568,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
               <form onSubmit={addCategory} className="flex items-center gap-2">
                 <Input
                   aria-label="Nueva categoría"
-                  className="h-9 w-36 rounded-full"
+                  className="h-11 w-36 rounded-full"
                   placeholder="Nueva categoría"
                   value={categoryName}
                   onChange={(event) => setCategoryName(event.target.value)}
@@ -585,8 +585,8 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
 
           {attrsOn && (
             <SectionCard>
-              <h3 className="font-semibold text-slate-900">Ficha técnica</h3>
-              <p className="mt-1 text-sm text-slate-500">
+              <h3 className="font-semibold text-foreground">Ficha técnica</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
                 Añade campos que describan tus productos y ayuden a tus clientes.
               </p>
               <form
@@ -619,7 +619,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                 {productFields.map((field) => (
                   <span
                     key={field}
-                    className="flex items-center gap-1 rounded-full border border-slate-200 py-1 pl-3 pr-1 text-sm"
+                    className="flex items-center gap-1 rounded-full border border-border py-1 pl-3 pr-1 text-sm"
                   >
                     {field}
                     <Button
@@ -643,13 +643,13 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
           <SectionCard>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-lg font-semibold text-slate-900">Productos</h3>
-                <p className="text-sm text-slate-500">
+                <h3 className="text-lg font-semibold text-foreground">Productos</h3>
+                <p className="text-sm text-muted-foreground">
                   Administra tus productos, precios y disponibilidad.
                 </p>
               </div>
               {unique && (
-                <label className="flex items-center gap-2 text-sm text-slate-600">
+                <label className="flex items-center gap-2 text-sm text-muted-foreground">
                   <input
                     type="checkbox"
                     checked={hideSold}
@@ -660,8 +660,8 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
               )}
             </div>
             {shown.length > 0 && (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 sm:px-4">
-                <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-slate-700">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted px-3 py-2.5 sm:px-4">
+                <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground">
                   <Checkbox
                     aria-label="Seleccionar todos los productos visibles"
                     checked={allShownSelected}
@@ -713,7 +713,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                 return (
                   <article
                     key={product.id}
-                    className={`flex flex-wrap items-center gap-3 rounded-xl border p-3 transition sm:gap-4 sm:p-4 ${isSelected ? "border-primary/40 bg-primary/5" : "border-slate-100 bg-slate-50/70"}`}
+                    className={`flex flex-wrap items-center gap-3 rounded-xl border p-3 transition sm:gap-4 sm:p-4 ${isSelected ? "border-primary/40 bg-primary/5" : "border-border/60 bg-muted/70"}`}
                   >
                     <Checkbox
                       aria-label={`Seleccionar ${product.brand} ${product.model}`}
@@ -723,7 +723,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                         setSelectedIds((current) => toggleSelectedId(current, product.id))
                       }
                     />
-                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-200">
+                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
                       {productImageUrls[product.id] ? (
                         <img
                           src={productImageUrls[product.id]}
@@ -731,31 +731,31 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                           className="h-full w-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-slate-400">
+                        <div className="flex h-full w-full items-center justify-center text-muted-foreground">
                           <ImagePlus className="h-6 w-6" />
                         </div>
                       )}
                     </div>
                     <div className="min-w-40 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="break-words font-semibold text-slate-900">
+                        <h4 className="break-words font-semibold text-foreground">
                           {product.brand} {product.model}
                         </h4>
                         {category && (
-                          <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-slate-600">
+                          <span className="rounded-full bg-card px-2.5 py-1 text-xs font-medium text-muted-foreground">
                             {category}
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-sm text-slate-500">
+                      <p className="mt-1 text-sm text-muted-foreground">
                         {formatCLP(product.price)}
                         {product.size ? ` · ${product.size}` : ""}
                       </p>
                       <span
-                        className={`mt-1 inline-flex items-center gap-1.5 text-xs font-semibold ${stock === 0 ? "text-red-600" : stock <= 3 ? "text-amber-600" : "text-emerald-700"}`}
+                        className={`mt-1 inline-flex items-center gap-1.5 text-xs font-semibold ${stock === 0 ? "text-destructive" : stock <= 3 ? "text-warning" : "text-success"}`}
                       >
                         <span
-                          className={`h-1.5 w-1.5 rounded-full ${stock === 0 ? "bg-red-500" : stock <= 3 ? "bg-amber-500" : "bg-emerald-500"}`}
+                          className={`h-1.5 w-1.5 rounded-full ${stock === 0 ? "bg-destructive" : stock <= 3 ? "bg-warning" : "bg-success"}`}
                         />
                         {unique
                           ? (status ?? "Disponible")
@@ -767,7 +767,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                     {unique && (
                       <select
                         aria-label={`Estado de ${product.model}`}
-                        className="h-9 rounded-md border border-input bg-white px-2 text-sm"
+                        className="h-11 rounded-md border border-input bg-card px-2 text-sm"
                         disabled={busy}
                         value={product.status}
                         onChange={(event) => void setStatus(product.id, event.target.value)}
@@ -814,21 +814,21 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                           }
                         }}
                       >
-                        <Trash2 className="h-4 w-4 text-slate-500" />
+                        <Trash2 className="h-4 w-4 text-muted-foreground" />
                       </Button>
                     </div>
                   </article>
                 );
               })}
               {shown.length === 0 && (
-                <p className="rounded-xl bg-slate-50 p-8 text-center text-sm text-slate-500">
+                <p className="rounded-xl bg-muted p-8 text-center text-sm text-muted-foreground">
                   Todavía no hay productos para mostrar.
                 </p>
               )}
             </div>
           </SectionCard>
           {active.length > 0 && (
-            <p className="px-1 text-sm text-slate-500">
+            <p className="px-1 text-sm text-muted-foreground">
               Módulos activos: {active.map((module) => module.label).join(" · ")}
             </p>
           )}
@@ -840,8 +840,8 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
           <form onSubmit={saveDesign} className="space-y-5">
             <SectionCard>
               <div>
-                <h2 className="text-xl font-bold text-slate-900">Logo y portada</h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <h2 className="text-xl font-bold text-foreground">Logo y portada</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
                   Dale a tu tienda una identidad que tus clientes recuerden.
                 </p>
               </div>
@@ -875,8 +875,8 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
             </SectionCard>
 
             <SectionCard>
-              <h2 className="text-xl font-bold text-slate-900">Colores y tipografía</h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <h2 className="text-xl font-bold text-foreground">Colores y tipografía</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
                 Elige una paleta o personaliza los colores.
               </p>
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -891,7 +891,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                         secondaryColor: palette.secondary,
                       })
                     }
-                    className={`rounded-xl border p-3 text-left transition hover:-translate-y-0.5 hover:shadow-sm ${design.primaryColor === palette.primary ? "border-slate-900 ring-1 ring-slate-900" : "border-slate-200"}`}
+                    className={`rounded-xl border p-3 text-left transition hover:-translate-y-0.5 hover:shadow-sm ${design.primaryColor === palette.primary ? "border-primary ring-1 ring-primary" : "border-border"}`}
                   >
                     <span className="mb-2 flex gap-1">
                       <span
@@ -903,7 +903,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                         style={{ backgroundColor: palette.secondary }}
                       />
                     </span>
-                    <span className="text-xs font-semibold text-slate-700">{palette.name}</span>
+                    <span className="text-xs font-semibold text-foreground">{palette.name}</span>
                   </button>
                 ))}
               </div>
@@ -911,22 +911,22 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                 {(["primaryColor", "secondaryColor"] as const).map((key, index) => (
                   <label
                     key={key}
-                    className="flex items-center justify-between rounded-xl bg-slate-50 p-3 text-sm font-medium text-slate-700"
+                    className="flex items-center justify-between rounded-xl bg-muted p-3 text-sm font-medium text-foreground"
                   >
                     <span>{index ? "Color secundario" : "Color principal"}</span>
                     <input
                       aria-label={index ? "Color secundario" : "Color principal"}
                       type="color"
-                      className="h-10 w-14 cursor-pointer rounded-md border border-slate-200 bg-white p-1"
+                      className="h-11 w-14 cursor-pointer rounded-md border border-input bg-card p-1"
                       value={design[key]}
                       onChange={(event) => setDesign({ ...design, [key]: event.target.value })}
                     />
                   </label>
                 ))}
-                <label className="space-y-1 text-sm font-medium text-slate-700">
+                <label                 className="space-y-1 text-sm font-medium text-foreground">
                   <span>Tipografía de títulos</span>
                   <select
-                    className="h-10 w-full rounded-md border border-input bg-white px-3"
+                    className="h-11 w-full rounded-md border border-input bg-card px-3"
                     value={design.displayFont}
                     onChange={(event) => setDesign({ ...design, displayFont: event.target.value })}
                   >
@@ -935,10 +935,10 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                     ))}
                   </select>
                 </label>
-                <label className="space-y-1 text-sm font-medium text-slate-700">
+                <label className="space-y-1 text-sm font-medium text-foreground">
                   <span>Tipografía de textos</span>
                   <select
-                    className="h-10 w-full rounded-md border border-input bg-white px-3"
+                    className="h-11 w-full rounded-md border border-input bg-card px-3"
                     value={design.bodyFont}
                     onChange={(event) => setDesign({ ...design, bodyFont: event.target.value })}
                   >
@@ -951,21 +951,21 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
             </SectionCard>
 
             <SectionCard>
-              <h2 className="text-xl font-bold text-slate-900">Textos y WhatsApp</h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <h2 className="text-xl font-bold text-foreground">Textos y WhatsApp</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
                 Completa la información que verá cada visitante.
               </p>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 {textFields.map(([key, label, long]) => (
                   <label
                     key={key}
-                    className={`space-y-1 text-sm font-medium text-slate-700 ${long ? "sm:col-span-2" : ""}`}
+                    className={`space-y-1 text-sm font-medium text-foreground ${long ? "sm:col-span-2" : ""}`}
                   >
                     <span>{label}</span>
                     {long ? (
                       <textarea
                         maxLength={2000}
-                        className="min-h-20 w-full rounded-md border border-input bg-white px-3 py-2"
+                        className="min-h-20 w-full rounded-md border border-input bg-card px-3 py-2"
                         value={design[key]}
                         onChange={(event) => setDesign({ ...design, [key]: event.target.value })}
                       />
@@ -979,7 +979,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                     )}
                   </label>
                 ))}
-                <label className="space-y-1 text-sm font-medium text-slate-700 sm:col-span-2">
+                <label className="space-y-1 text-sm font-medium text-foreground sm:col-span-2">
                   <span>WhatsApp (código de país y número)</span>
                   <Input
                     value={phone}
@@ -1002,10 +1002,10 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                 <p className="text-sm font-semibold uppercase tracking-wide text-primary">
                   En vivo
                 </p>
-                <h2 className="text-xl font-bold text-slate-900">Vista previa</h2>
+                <h2 className="text-xl font-bold text-foreground">Vista previa</h2>
               </div>
-              <span className="flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+              <span className="flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1 text-xs font-semibold text-success">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-success" />
                 Actualizada
               </span>
             </div>
@@ -1087,8 +1087,8 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
               <p className="text-sm font-semibold uppercase tracking-wide text-primary">
                 Gestiona tus ventas
               </p>
-              <h2 className="mt-1 text-2xl font-bold text-slate-900">Pedidos</h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <h2 className="mt-1 text-2xl font-bold text-foreground">Pedidos</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
                 Confirma, entrega o cancela pedidos de tus clientes.
               </p>
             </div>
@@ -1117,8 +1117,8 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
             <p className="text-sm font-semibold uppercase tracking-wide text-primary">
               Rendimiento de tu tienda
             </p>
-            <h2 className="mt-1 text-2xl font-bold text-slate-900">Inventario &amp; Ventas</h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <h2 className="mt-1 text-2xl font-bold text-foreground">Inventario &amp; Ventas</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
               Las ventas se cuentan con los pedidos pagados.
             </p>
           </div>
@@ -1128,19 +1128,19 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                 label: "Unidades disponibles",
                 value: totalStock,
                 icon: Package,
-                style: "bg-blue-50 text-blue-700",
+                style: "bg-brand-50 text-brand-700",
               },
               {
                 label: "Unidades vendidas",
                 value: soldUnits,
                 icon: ShoppingBag,
-                style: "bg-emerald-50 text-emerald-700",
+                style: "bg-success/10 text-success",
               },
               {
                 label: "Total vendido",
                 value: formatCLP(revenue),
                 icon: TrendingUp,
-                style: "bg-violet-50 text-violet-700",
+                style: "bg-brand-50 text-brand-700",
               },
             ].map((metric) => {
               const Icon = metric.icon;
@@ -1149,17 +1149,17 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                   <span className={`inline-flex rounded-xl p-2.5 ${metric.style}`}>
                     <Icon className="h-5 w-5" />
                   </span>
-                  <p className="mt-4 text-sm text-slate-500">{metric.label}</p>
-                  <p className="mt-1 text-2xl font-bold text-slate-900">{metric.value}</p>
+                  <p className="mt-4 text-sm text-muted-foreground">{metric.label}</p>
+                  <p className="mt-1 text-2xl font-bold text-foreground">{metric.value}</p>
                 </SectionCard>
               );
             })}
           </div>
           <SectionCard>
-            <h3 className="text-lg font-semibold text-slate-900">Stock de productos</h3>
+            <h3 className="text-lg font-semibold text-foreground">Stock de productos</h3>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[580px] text-left text-sm">
-                <thead className="text-xs uppercase tracking-wide text-slate-500">
+                <thead className="text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
                     <th className="py-3">Producto</th>
                     <th>Stock</th>
@@ -1168,10 +1168,10 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                     <th>Última venta</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-border">
                   {data.products.map((product) => (
                     <tr key={product.id}>
-                      <td className="py-4 font-medium text-slate-800">
+                      <td className="py-4 font-medium text-foreground">
                         {product.brand} {product.model}
                       </td>
                       <td>{product.stock}</td>
@@ -1189,22 +1189,22 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
             </div>
           </SectionCard>
           <SectionCard>
-            <h3 className="text-lg font-semibold text-slate-900">Historial de ventas</h3>
-            <div className="mt-3 divide-y divide-slate-100">
+            <h3 className="text-lg font-semibold text-foreground">Historial de ventas</h3>
+            <div className="mt-3 divide-y divide-border">
               {data.sales.length ? (
                 data.sales.map((sale) => (
                   <div key={sale.id} className="flex flex-wrap justify-between gap-3 py-3 text-sm">
-                    <span className="font-medium text-slate-700">
+                    <span className="font-medium text-foreground">
                       {sale.product_name} · {sale.quantity} unidad(es)
                     </span>
-                    <span className="text-slate-500">
+                    <span className="text-muted-foreground">
                       {formatCLP(sale.quantity * sale.unit_price)} ·{" "}
                       {new Date(sale.sold_at).toLocaleDateString("es-CL")}
                     </span>
                   </div>
                 ))
               ) : (
-                <p className="py-4 text-sm text-slate-500">Sin ventas registradas.</p>
+                <p className="py-4 text-sm text-muted-foreground">Sin ventas registradas.</p>
               )}
             </div>
           </SectionCard>
@@ -1217,7 +1217,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
           if (!open && !busy) setEditing(null);
         }}
       >
-        <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto rounded-2xl">
+        <DialogContent className="max-h-[92vh] max-w-2xl overflow-x-hidden overflow-y-auto rounded-2xl [&_.sr-only]:left-0">
           <DialogHeader>
             <DialogTitle>{editing?.brand ? "Editar producto" : "Nuevo producto"}</DialogTitle>
           </DialogHeader>
@@ -1226,12 +1226,12 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
               <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="font-semibold text-slate-900">Galería de imágenes</h3>
-                    <p className="mt-1 text-sm text-slate-600">
+                    <h3 className="font-semibold text-foreground">Galería de imágenes</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
                       Sube varias fotos y arrástralas para elegir el orden.
                     </p>
                   </div>
-                  <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-600">
+                  <span className="rounded-full bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">
                     {gallery.length}/6 fotos
                   </span>
                 </div>
@@ -1239,7 +1239,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                   <PhotosEditor value={gallery} onChange={setGallery} />
                 </div>
                 {!photosOn && (
-                  <p className="mt-3 text-xs text-slate-500">
+                  <p className="mt-3 text-xs text-muted-foreground">
                     Las imágenes adicionales se guardarán; activa el módulo de galería para
                     mostrarlas en la tienda.
                   </p>
@@ -1249,7 +1249,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                 <label className="block space-y-1">
                   <span>Condición</span>
                   <select
-                    className="h-10 w-full rounded-md border border-input bg-white px-3"
+                    className="h-11 w-full rounded-md border border-input bg-card px-3"
                     value={editing.condition}
                     onChange={(event) => setEditing({ ...editing, condition: event.target.value })}
                   >
@@ -1317,7 +1317,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
               <label className="block space-y-1">
                 <span>Categoría</span>
                 <select
-                  className="h-10 w-full rounded-md border border-input bg-white px-3"
+                  className="h-11 w-full rounded-md border border-input bg-card px-3"
                   value={editing.category}
                   onChange={(event) => setEditing({ ...editing, category: event.target.value })}
                 >
@@ -1330,7 +1330,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                     ))}
                 </select>
               </label>
-              <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+              <div className="flex justify-end gap-2 border-t border-border pt-4">
                 <Button
                   type="button"
                   variant="outline"

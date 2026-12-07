@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -178,9 +179,9 @@ export function HeroSection({ stores, demoProduct }: HeroProps) {
                   <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
                     <div>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-primary">Destacado</span>
+                        <span className="rounded-full bg-lime-400 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-ink-950">Destacado</span>
                         {demoProduct.condition && (
-                          <span className="rounded bg-brand-surface-high px-1.5 py-0.5 text-[10px] font-bold text-brand-indigo">
+                          <span className="rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-bold text-brand-700">
                             {demoProduct.condition}
                           </span>
                         )}
@@ -221,9 +222,9 @@ export function HeroSection({ stores, demoProduct }: HeroProps) {
                 <Link
                   to="/tienda/$slug/producto/$id"
                   params={{ slug: demoProduct.storeSlug, id: demoProduct.id }}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground shadow-sm transition-opacity hover:opacity-95"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-whatsapp px-4 py-2.5 text-sm font-bold text-on-whatsapp shadow-sm transition-colors hover:bg-whatsapp/90"
                 >
-                  <MessageCircle className="h-4 w-4" />
+                  <WhatsAppIcon className="h-4 w-4" />
                   <span>Pedir por WhatsApp (Demo)</span>
                 </Link>
               ) : (

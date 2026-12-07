@@ -49,8 +49,12 @@ function Reset() {
       setMessage(err instanceof Error ? err.message : 'No se pudo cambiar la contraseña. Solicita un enlace nuevo.');
     } finally { setBusy(false); }
   }
-  return <main className="mx-auto max-w-md px-6 py-20"><h1 className="font-display text-3xl">Cambiar contraseña</h1>
-    {recovery ? <form onSubmit={submit} className="mt-8 space-y-4"><label className="block space-y-2"><span>Nueva contraseña</span><Input type="password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" className="text-base" /></label><Button disabled={busy}>Guardar contraseña</Button></form> : <p className="mt-6">Abre el enlace de recuperación que recibiste por correo.</p>}
-    <p role="status" className="mt-4">{message}</p><Button asChild variant="link"><Link to="/auth">Iniciar sesión</Link></Button>
+  return <main className="flex min-h-screen items-center justify-center bg-brand-surface-low px-4 py-12">
+    <section aria-labelledby="reset-heading" className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-lg sm:p-8">
+      <Link to="/" className="font-brand text-xl font-extrabold tracking-tight text-brand-indigo">Shopeeclik</Link>
+      <h1 id="reset-heading" className="mt-8 font-brand text-3xl font-bold tracking-tight text-foreground">Cambiar contraseña</h1>
+      {recovery ? <form onSubmit={submit} className="mt-6 space-y-5"><label className="block space-y-2"><span>Nueva contraseña</span><Input type="password" required minLength={6} value={password} onChange={e => setPassword(e.target.value)} autoComplete="new-password" className="text-base" /></label><Button disabled={busy}>Guardar contraseña</Button></form> : <p className="mt-6 leading-6 text-muted-foreground">Abre el enlace de recuperación que recibiste por correo.</p>}
+      <p role="status" className="mt-4 text-sm leading-6 text-muted-foreground">{message}</p><Button asChild variant="link"><Link to="/auth">Iniciar sesión</Link></Button>
+    </section>
   </main>;
 }
