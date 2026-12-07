@@ -14,6 +14,7 @@ import {
   LayoutGrid,
   Package,
   Palette,
+  Pencil,
   Plus,
   Save,
   ShoppingBag,
@@ -52,6 +53,7 @@ import {
   toggleSelectedId,
   visibleSelectedIds,
 } from "@/lib/product-selection";
+import { categoryLabel } from "@/lib/category-label";
 import { productSchema } from "@/lib/store.schemas";
 import { uploadImage } from "@/lib/image-upload";
 import { bodyFonts, displayFonts, tenantDesign, designStyle, type Design } from "@/lib/design";
@@ -401,10 +403,23 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
     await act(async () => {
       const { error } = await supabase
         .from("store_categories")
-        .insert({ store_id: storeId, id: crypto.randomUUID(), label: categoryName.trim() });
+        .insert({ store_id: storeId, id: crypto.randomUUID(), label: categoryLabel(categoryName) });
       if (error) throw error;
       setCategoryName("");
     }, "Categoría creada");
+  }
+
+  function renameCategory(id: string, current: string) {
+    const next = window.prompt("Nuevo nombre de la categoría", current);
+    if (next == null || !next.trim() || categoryLabel(next) === current) return;
+    void act(async () => {
+      const { error } = await supabase
+        .from("store_categories")
+        .update({ label: categoryLabel(next) })
+        .eq("store_id", storeId)
+        .eq("id", id);
+      if (error) throw new Error("No pudimos cambiar el nombre. Intenta de nuevo.");
+    }, "Categoría actualizada");
   }
 
   async function openProduct(product: Product) {
@@ -537,7 +552,19 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                   key={category.id}
                   className="inline-flex items-center gap-1 rounded-full bg-muted py-1.5 pl-3 pr-1 text-sm font-medium text-foreground"
                 >
-                  {category.label}
+                  <span className="uppercase">{category.label}</span>
+                  {category.id !== "todo" && (
+                    <button
+                      type="button"
+                      title={`Cambiar nombre de ${category.label}`}
+                      aria-label={`Cambiar nombre de la categoría ${category.label}`}
+                      disabled={busy}
+                      onClick={() => renameCategory(category.id, category.label)}
+                      className="min-h-11 min-w-11 rounded-full p-1 text-muted-foreground hover:bg-card hover:text-primary disabled:opacity-30"
+                    >
+                      <Pencil className="mx-auto h-3.5 w-3.5" />
+                    </button>
+                  )}
                   {category.id !== "todo" && (
                     <button
                       type="button"
@@ -1325,7 +1352,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                     .filter((category) => category.id !== "todo")
                     .map((category) => (
                       <option key={category.id} value={category.id}>
-                        {category.label}
+                        {category.label.toLocaleUpperCase("es-CL")}
                       </option>
                     ))}
                 </select>

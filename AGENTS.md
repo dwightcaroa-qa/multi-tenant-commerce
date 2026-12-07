@@ -58,4 +58,4 @@ use the editor.
 - Usa solo los tokens definidos allí; no escribas colores ni fuentes sueltas en componentes.
 - Un solo botón primario por vista. Los botones que abren WhatsApp usan --whatsapp con texto --on-whatsapp.
 - No inventes cifras, testimonios, precios ni textos legales: deja un TODO y pregunta.
-- Verifica contraste AA con axe antes de dar un cambio por terminado.
+- Verifica contraste AA con axe antes de dar un cambio por terminado.- Category names are normalized to uppercase via `src/lib/category-label.ts` on create/rename and shown uppercase in storefront and admin, so stores share one professional standard.

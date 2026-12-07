@@ -110,7 +110,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
           <h2 className="font-display text-4xl uppercase">{categories.find((c) => c.id === cat)?.id === "todo" ? "Toda la colección" : categories.find((c) => c.id === cat)?.label}</h2>
           <div className="flex flex-wrap gap-2">
             {categories.map((c) => (
-              <Button variant={cat === c.id ? 'default' : 'outline'} key={c.id} onClick={() => setCat(c.id)} className="text-sm">
+              <Button variant={cat === c.id ? 'default' : 'outline'} key={c.id} onClick={() => setCat(c.id)} className="text-sm uppercase">
                 {c.id === "todo" ? "Todo" : c.label}
               </Button>
             ))}
