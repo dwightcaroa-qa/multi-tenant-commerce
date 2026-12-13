@@ -127,6 +127,27 @@
       "when": 1796390564960,
       "tag": "0017_tighten_visit_table_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797178216421,
+      "tag": "0018_service_store_appointments",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797178252866,
+      "tag": "0019_service_slot_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797178724927,
+      "tag": "0020_service_table_grants",
+      "breakpoints": true
     }
   ]
 }

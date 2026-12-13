@@ -26,6 +26,7 @@ import {
 import { OrdersPanel } from "./OrdersPanel";
 import { StoreLink } from "./StoreLink";
 import { StoreVisitsPanel } from './StoreVisitsPanel';
+import { ServiceAdmin } from './ServiceAdmin';
 import { AttributesEditor, PhotosEditor, VariantsEditor, type GalleryItem } from "./ProductExtras";
 import { variantsOf, type Variant } from "@/lib/variants";
 import { isModuleOn, readModules, productStatuses, conditions } from "@/lib/modules";
@@ -58,7 +59,7 @@ import { productSchema } from "@/lib/store.schemas";
 import { uploadImage } from "@/lib/image-upload";
 import { bodyFonts, displayFonts, tenantDesign, designStyle, type Design } from "@/lib/design";
 
-type AdminTab = "catalog" | "design" | "orders" | "inventory";
+type AdminTab = "catalog" | "design" | "orders" | "inventory" | "services";
 
 const palettes = [
   { name: "Terracota", primary: "#c4612f", secondary: "#f0e5dc" },
@@ -144,7 +145,7 @@ function UploadTile({
 export function TenantAdmin({ storeId }: { storeId: string }) {
   const { data } = useSuspenseQuery(adminStoreQuery(storeId));
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState<AdminTab>("catalog");
+  const [tab, setTab] = useState<AdminTab>(data.store.store_type === 'servicio' ? 'services' : 'catalog');
   const [design, setDesign] = useState(() =>
     tenantDesign(data.store.design, data.store.name, data.store.legacy_samples),
   );
@@ -492,6 +493,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
   ];
 
   const tabItems: { id: AdminTab; label: string; icon: typeof Package }[] = [
+    ...(data.store.store_type === 'servicio' ? [{ id: 'services' as const, label: 'Profesionales y citas', icon: LayoutGrid }] : []),
     { id: "catalog", label: "Catálogo", icon: LayoutGrid },
     { id: "design", label: "Diseño y Marca", icon: Palette },
     { id: "orders", label: "Pedidos", icon: ShoppingBag },
@@ -527,6 +529,8 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
           })}
         </div>
       </div>
+
+      {tab === 'services' && data.store.store_type === 'servicio' && <div role="tabpanel" className="mt-6"><ServiceAdmin storeId={storeId} slug={data.store.slug} professionals={data.professionals} slots={data.serviceSlots} appointments={data.appointments} images={data.serviceImages} /></div>}
 
       {tab === "catalog" && (
         <div role="tabpanel" className="mt-6 space-y-6">

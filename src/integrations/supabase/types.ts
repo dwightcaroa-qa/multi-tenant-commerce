@@ -135,6 +135,77 @@ export type Database = {
           },
         ]
       }
+      store_appointments: {
+        Row: {
+          created_at: string
+          customer_name: string
+          customer_phone: string
+          ends_at: string
+          id: string
+          price: number
+          professional_id: string
+          professional_name: string
+          slot_id: string
+          specialty: string
+          starts_at: string
+          status: string
+          store_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_name: string
+          customer_phone: string
+          ends_at: string
+          id?: string
+          price: number
+          professional_id: string
+          professional_name: string
+          slot_id: string
+          specialty: string
+          starts_at: string
+          status?: string
+          store_id: string
+        }
+        Update: {
+          created_at?: string
+          customer_name?: string
+          customer_phone?: string
+          ends_at?: string
+          id?: string
+          price?: number
+          professional_id?: string
+          professional_name?: string
+          slot_id?: string
+          specialty?: string
+          starts_at?: string
+          status?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_appointments_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_appointments_store_id_professional_id_fkey"
+            columns: ["store_id", "professional_id"]
+            isOneToOne: false
+            referencedRelation: "store_professionals"
+            referencedColumns: ["store_id", "id"]
+          },
+          {
+            foreignKeyName: "store_appointments_store_id_slot_id_fkey"
+            columns: ["store_id", "slot_id"]
+            isOneToOne: false
+            referencedRelation: "store_service_slots"
+            referencedColumns: ["store_id", "id"]
+          },
+        ]
+      }
       store_categories: {
         Row: {
           id: string
@@ -322,6 +393,57 @@ export type Database = {
           },
         ]
       }
+      store_professionals: {
+        Row: {
+          active: boolean
+          bio: string
+          created_at: string
+          duration_minutes: number
+          id: string
+          name: string
+          photo: string
+          price: number
+          samples: NonNullable<Json>
+          specialty: string
+          store_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          bio?: string
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          name: string
+          photo?: string
+          price?: number
+          samples?: NonNullable<Json>
+          specialty?: string
+          store_id: string
+        }
+        Update: {
+          active?: boolean
+          bio?: string
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          name?: string
+          photo?: string
+          price?: number
+          samples?: NonNullable<Json>
+          specialty?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_professionals_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       store_sales: {
         Row: {
           id: string
@@ -374,6 +496,49 @@ export type Database = {
             columns: ["store_id", "product_id"]
             isOneToOne: false
             referencedRelation: "store_products"
+            referencedColumns: ["store_id", "id"]
+          },
+        ]
+      }
+      store_service_slots: {
+        Row: {
+          enabled: boolean
+          ends_at: string
+          id: string
+          professional_id: string
+          starts_at: string
+          store_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          ends_at: string
+          id?: string
+          professional_id: string
+          starts_at: string
+          store_id: string
+        }
+        Update: {
+          enabled?: boolean
+          ends_at?: string
+          id?: string
+          professional_id?: string
+          starts_at?: string
+          store_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "store_service_slots_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "store_service_slots_store_id_professional_id_fkey"
+            columns: ["store_id", "professional_id"]
+            isOneToOne: false
+            referencedRelation: "store_professionals"
             referencedColumns: ["store_id", "id"]
           },
         ]
@@ -583,6 +748,15 @@ export type Database = {
           whatsapp: string
         }[]
       }
+      get_service_availability: {
+        Args: { target: string }
+        Returns: {
+          ends_at: string
+          id: string
+          professional_id: string
+          starts_at: string
+        }[]
+      }
       get_store_visit_stats: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -602,6 +776,7 @@ export type Database = {
         Returns: boolean
       }
       is_master: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_service_store: { Args: { target: string }; Returns: boolean }
       manages_store: { Args: { target: string }; Returns: boolean }
       master_set_store_access: {
         Args: { suspended: boolean; target: string }
@@ -665,6 +840,19 @@ export type Database = {
       }
       record_store_visit: {
         Args: { store_slug: string; visit_token: string }
+        Returns: undefined
+      }
+      reserve_service_slot: {
+        Args: {
+          buyer_name: string
+          buyer_phone: string
+          selected_slot: string
+          target: string
+        }
+        Returns: Json
+      }
+      set_service_appointment_status: {
+        Args: { appointment_id: string; new_status: string; target: string }
         Returns: undefined
       }
       set_store_order_status: {

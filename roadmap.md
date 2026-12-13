@@ -22,3 +22,12 @@
 
 - [x] Add isolated store visit counts to seller and master panels; verify public recording and restricted reads.
 - [x] Add batch size/color combinations in the shared product editor; authenticated saving and public choices verified with a temporary product, then removed.
+
+## Tiendas Servicio
+- [x] Añadir tipo Servicio conservando las plantillas de productos actuales.
+- [x] Guardar profesionales, fotos privadas, horarios y reservas aisladas por tienda.
+- [x] Integrar administración, agenda pública y Merch opcional.
+- [x] Probar reservas sin doble turno, aislamiento y tiendas actuales.
+- [ ] Ajustar detalles visuales de Casa Aguja cuando se adjunte su HTML.
+
+- [x] Aplicar confirmación del local: solicitud pendiente y bloqueo de turno hasta confirmar o cancelar.

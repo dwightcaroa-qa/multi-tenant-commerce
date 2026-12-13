@@ -14,10 +14,13 @@ import { availableSizes, isSizeAxis } from "@/lib/product-sizes";
 import { filterProducts, filterValues, productAvailable, type Filters, type Sort } from "@/lib/variants";
 import hero from "@/assets/hero.jpg";
 import { StoreVisitTracker } from './StoreVisitTracker';
+import { ServiceShowcase } from './ServiceShowcase';
 
 export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
   const { data: catalog } = useSuspenseQuery(tenantCatalogQuery(slug));
   const d = catalog.design;
+  const servicesOn = catalog.store.store_type === 'servicio';
+  const merchOn = !servicesOn || isModuleOn(catalog.store.modules, 'merch');
   const products = catalog.products.filter(p => (p.stock ?? 0) > 0 && p.status !== 'vendido');
   const categories = catalog.categories;
   const [cat, setCat] = useState<Category | "todo">("todo");
@@ -50,7 +53,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
   const clearFilters = () => { setCat('todo'); setQ(''); setFilters({ options: {}, attributes: {} }); setSort('nuevos'); };
   const parsePrice = (raw: string) => { const n = Number(raw); return raw.trim() !== '' && Number.isFinite(n) && n >= 0 ? n : undefined; };
   const pick = (c: Category | "todo") => { setCat(c); setMenuOpen(false); document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" }); };
-  const navItems = [...categories, { id: "about" as const, label: "Sobre Nosotros" }];
+  const navItems = [...(merchOn ? categories : []), { id: "about" as const, label: "Sobre Nosotros" }];
 
   return (
     <div className="min-h-screen bg-background" style={designStyle(d)}>
@@ -62,7 +65,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menú">{menuOpen ? <X /> : <Menu />}</Button>
-          <a href={`/tienda/${slug}`} className="max-w-48 break-words font-display text-lg uppercase md:text-2xl">{catalog.logo ? <img src={catalog.logo} alt={d.storeName} className="h-10 max-w-40 object-contain" /> : d.storeName}</a>
+          <a href={`/tienda/${slug}`} title={d.storeName} className={servicesOn ? 'min-w-0 max-w-48 truncate font-brand text-lg font-bold md:text-2xl' : 'max-w-48 break-words font-display text-lg uppercase md:text-2xl'}>{catalog.logo ? <img src={catalog.logo} alt={d.storeName} className="h-10 max-w-40 object-contain" /> : d.storeName}</a>
           <nav className="hidden max-w-[55%] flex-wrap gap-2 text-sm lg:flex">
             {navItems.map((c) => (
               <Button variant="ghost" key={c.id} onClick={() => (c.id === "about" ? document.getElementById("nosotros")?.scrollIntoView({ behavior: "smooth" }) : pick(c.id))}
@@ -72,10 +75,10 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon" onClick={() => setSearchOpen(!searchOpen)} aria-label="Buscar"><Search className="h-5 w-5" /></Button>
             <AccountLink />
-            <Button variant="ghost" size="icon" className="relative" onClick={() => setOpen(true)} aria-label="Carrito">
+            {merchOn && <Button variant="ghost" size="icon" className="relative" onClick={() => setOpen(true)} aria-label="Carrito">
               <ShoppingBag className="h-5 w-5" />
               {count > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">{count}</span>}
-            </Button>
+            </Button>}
           </div>
         </div>
         {searchOpen && (
@@ -97,17 +100,19 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
         {(d.heroImage || catalog.store.legacy_samples) && <div className="absolute inset-0 bg-foreground/50" />}
         <div className={`relative mx-auto flex min-h-[360px] max-w-7xl flex-col justify-center px-4 py-12 ${d.heroImage || catalog.store.legacy_samples ? "text-background" : "text-foreground"}`}>
           <p className="mb-3 text-xs uppercase tracking-[0.3em]">{d.heroKicker}</p>
-          <h1 className="max-w-3xl break-words font-display text-4xl uppercase leading-tight md:text-6xl">{d.storeName}</h1>
+          <h1 className={`max-w-3xl break-words text-4xl leading-tight md:text-6xl ${servicesOn ? 'font-brand font-bold tracking-tight' : 'font-display uppercase'}`}>{d.storeName}</h1>
           {d.subtitle && <p className="mt-4 text-xl">{d.subtitle}</p>}
           {d.heroTitle !== d.storeName && <p className="mt-3 max-w-2xl text-xl">{d.heroTitle}</p>}
           <p className="mt-4 max-w-md opacity-80">{d.heroText}</p>
-          <Button size="lg" className="mt-8 w-fit uppercase tracking-wider" onClick={() => pick("todo")}>{d.heroButton}</Button>
+          <Button size="lg" className="mt-8 w-fit uppercase tracking-wider" onClick={() => servicesOn ? document.getElementById('servicios')?.scrollIntoView({ behavior: 'smooth' }) : pick("todo")}>{servicesOn ? 'Ver profesionales y agendar' : d.heroButton}</Button>
         </div>
       </section>
 
-      <section id="catalogo" className="mx-auto max-w-7xl px-4 py-20">
+      {servicesOn && <ServiceShowcase storeId={catalog.store.id} storeName={catalog.store.name} slug={slug} professionals={catalog.professionals} slots={catalog.serviceSlots} images={catalog.serviceImages} />}
+
+      {merchOn && <section id="catalogo" className="mx-auto max-w-7xl px-4 py-20">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-display text-4xl uppercase">{categories.find((c) => c.id === cat)?.id === "todo" ? "Toda la colección" : categories.find((c) => c.id === cat)?.label}</h2>
+          <h2 className="font-display text-4xl uppercase">{categories.find((c) => c.id === cat)?.id === "todo" ? (servicesOn ? 'Merch / Productos adicionales' : 'Toda la colección') : categories.find((c) => c.id === cat)?.label}</h2>
           <div className="flex flex-wrap gap-2">
             {categories.map((c) => (
               <Button variant={cat === c.id ? 'default' : 'outline'} key={c.id} onClick={() => setCat(c.id)} className="text-sm uppercase">
@@ -160,7 +165,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
             ); })}
           </div>
         )}
-      </section>
+      </section>}
 
       {d.aboutText && <section id="nosotros" className="bg-secondary">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-20 md:grid-cols-2">

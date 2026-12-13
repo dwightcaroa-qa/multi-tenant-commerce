@@ -1,0 +1,3 @@
+CREATE INDEX store_service_slots_store_professional_idx ON public.store_service_slots(store_id,professional_id);
+CREATE INDEX store_appointments_store_professional_idx ON public.store_appointments(store_id,professional_id);
+CREATE INDEX store_appointments_store_slot_idx ON public.store_appointments(store_id,slot_id);

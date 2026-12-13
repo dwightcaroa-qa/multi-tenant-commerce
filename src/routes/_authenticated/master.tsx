@@ -843,6 +843,11 @@ function MasterPanel() {
             </div>
 
             <div className="space-y-1.5">
+              <label className="block text-sm font-medium text-foreground">Modelo de tienda
+                <select aria-label="Modelo de tienda" className="mt-1 h-11 w-full rounded-md border border-input bg-background px-3 text-sm" value={type === 'servicio' ? 'servicio' : 'productos'} onChange={e => setType(e.target.value === 'servicio' ? 'servicio' : 'calzado_usado')}>
+                  <option value="productos">Productos</option><option value="servicio">Servicio</option>
+                </select>
+              </label>
               <label className="text-sm font-medium text-foreground">Tipo de tienda & plantilla</label>
               <select
                 className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
@@ -941,6 +946,12 @@ function MasterPanel() {
           {mods && (
             <div className="space-y-4">
               <div className="space-y-1.5">
+                <label className="block text-sm font-medium text-foreground">Modelo de tienda
+                  <select aria-label="Modelo de tienda" className="mt-1 h-11 w-full rounded-md border border-input bg-background px-3 text-sm" value={mods.type === 'servicio' ? 'servicio' : 'productos'} onChange={e => {
+                    const type = e.target.value === 'servicio' ? 'servicio' : 'calzado_usado';
+                    setMods({ ...mods, type, modules: readModules(data.types.find(t => t.id === type)?.modules) });
+                  }}><option value="productos">Productos</option><option value="servicio">Servicio</option></select>
+                </label>
                 <label className="text-sm font-medium text-foreground">Plantilla / Tipo de tienda</label>
                 <select
                   className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"

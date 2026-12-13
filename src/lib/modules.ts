@@ -36,6 +36,7 @@ const storeTypeLabels: Record<string, string> = {
   tecnologia: 'Tecnología y accesorios',
   comida: 'Gastronomía y pedidos',
   otro: 'Comercio local',
+  servicio: 'Servicio',
 };
 
 export const storeTypeLabel = (type?: string | null) => (type && storeTypeLabels[type]) || 'Tienda online';

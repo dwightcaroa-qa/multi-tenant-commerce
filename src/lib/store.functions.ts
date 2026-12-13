@@ -9,6 +9,7 @@ import { products as legacySampleProducts, type Product } from './products';
 import { demoStore } from './demo-store';
 import { masterContactSchema, masterAccessSchema } from './master.schemas';
 import { PUBLISHED_STOREFRONT_ORIGIN } from './store-address';
+import { samplePaths } from './services';
 
 export type DirectoryStore = {
   id: string;
@@ -160,13 +161,15 @@ export const getCatalog = createServerFn({ method: 'GET' })
     const { data: storeRows, error } = await client.rpc('get_public_store', { store_slug: data.slug });
     const store = storeRows?.[0];
     if (error || !store) throw new Error('Tienda no disponible.');
-    const [rows, categories] = await Promise.all([
+    const [rows, categories, professionals, slots] = await Promise.all([
       client.from('store_products').select('*').eq('store_id', store.id),
       client.from('store_categories').select('id,label').eq('store_id', store.id).order('label'),
+      store.store_type === 'servicio' ? client.from('store_professionals').select('*').eq('store_id', store.id).eq('active', true).order('created_at').limit(200) : Promise.resolve({ data: [], error: null }),
+      store.store_type === 'servicio' ? client.rpc('get_service_availability', { target: store.id }) : Promise.resolve({ data: [], error: null }),
     ]);
-    if (rows.error || categories.error) throw new Error('No se pudo cargar la tienda.');
+    if (rows.error || categories.error || professionals.error || slots.error) throw new Error('No se pudo cargar la tienda.');
     const design = tenantDesign(store.design, store.name, store.legacy_samples);
-    const paths = [...new Set([design.heroImage, store.logo_path, ...(rows.data ?? []).flatMap(p => [p.image, ...(Array.isArray(p.images) ? p.images as string[] : [])])].filter(p => typeof p === 'string' && p && !p.startsWith('/')))];
+    const paths = [...new Set([design.heroImage, store.logo_path, ...(professionals.data ?? []).flatMap(p => [p.photo, ...samplePaths(p.samples)]), ...(rows.data ?? []).flatMap(p => [p.image, ...(Array.isArray(p.images) ? p.images as string[] : [])])].filter(p => typeof p === 'string' && p && !p.startsWith('/')))];
     const signed = paths.length ? await client.storage.from('store-images').createSignedUrls(paths, 3600) : { data: [], error: null };
     if (signed.error) throw new Error('No se pudieron cargar las fotos.');
     const images = new Map((signed.data ?? []).flatMap(s => s.signedUrl ? [[s.path, s.signedUrl.replace(url, import.meta.env['VITE_SUPABASE_URL'])] as const] : []));
@@ -176,6 +179,9 @@ export const getCatalog = createServerFn({ method: 'GET' })
       categories: [{ id: 'todo', label: 'Todo' }, ...(categories.data ?? [])],
       design: { ...design, heroImage: images.get(design.heroImage) ?? '' },
       logo: images.get(store.logo_path) ?? null,
+      professionals: professionals.data ?? [],
+      serviceSlots: slots.data ?? [],
+      serviceImages: Object.fromEntries(images),
     };
   });
 
@@ -203,16 +209,22 @@ export const getAdminStore = createServerFn({ method: 'GET' }).middleware([requi
   .handler(async ({ data, context }) => {
     const permission = await context.supabase.rpc('manages_store', { target: data.storeId });
     if (permission.error || !permission.data) throw new Error('No tienes acceso a esta tienda.');
-    const [store, products, categories, sales, orders, modules] = await Promise.all([
+    const [store, products, categories, sales, orders, modules, professionals, slots, appointments] = await Promise.all([
       context.supabase.from('stores').select('*').eq('id', data.storeId).single(),
       context.supabase.from('store_products').select('*').eq('store_id', data.storeId).eq('deleted', false),
       context.supabase.from('store_categories').select('*').eq('store_id', data.storeId).order('label'),
       context.supabase.from('store_sales').select('*').eq('store_id', data.storeId).order('sold_at', { ascending: false }),
       context.supabase.from('store_orders').select('*').eq('store_id', data.storeId).order('number', { ascending: false }).limit(500),
       context.supabase.from('platform_modules').select('id,label').order('sort'),
+      context.supabase.from('store_professionals').select('*').eq('store_id', data.storeId).order('created_at').limit(200),
+      context.supabase.from('store_service_slots').select('*').eq('store_id', data.storeId).order('starts_at').limit(1000),
+      context.supabase.from('store_appointments').select('*').eq('store_id', data.storeId).order('starts_at', { ascending: false }).limit(500),
     ]);
-    if (store.error || products.error || categories.error || sales.error || orders.error || modules.error) throw new Error('No se pudo cargar tu tienda.');
-    return { store: store.data, products: products.data ?? [], categories: categories.data ?? [], sales: sales.data ?? [], orders: orders.data ?? [], modules: modules.data ?? [] };
+    if (store.error || products.error || categories.error || sales.error || orders.error || modules.error || professionals.error || slots.error || appointments.error) throw new Error('No se pudo cargar tu tienda.');
+    const paths = [...new Set((professionals.data ?? []).flatMap(p => [p.photo, ...samplePaths(p.samples)]).filter(Boolean))];
+    const signed = paths.length ? await context.supabase.storage.from('store-images').createSignedUrls(paths, 3600) : { data: [], error: null };
+    const serviceImages = Object.fromEntries((signed.data ?? []).flatMap(p => p.signedUrl ? [[p.path, p.signedUrl.replace(process.env['SUPABASE_URL'] ?? '', import.meta.env['VITE_SUPABASE_URL'])]] : []));
+    return { store: store.data, products: products.data ?? [], categories: categories.data ?? [], sales: sales.data ?? [], orders: orders.data ?? [], modules: modules.data ?? [], professionals: professionals.data ?? [], serviceSlots: slots.data ?? [], appointments: appointments.data ?? [], serviceImages };
   });
 
 export const getMasterStores = createServerFn({ method: 'GET' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
