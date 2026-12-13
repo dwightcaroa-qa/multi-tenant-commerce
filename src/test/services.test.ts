@@ -27,4 +27,9 @@ describe('Citas de servicios', () => {
     expect(message).toContain('12.000');
     expect(message).toContain('/tienda/local-prueba');
   });
+  it('includes the tattoo idea or service details in the WhatsApp summary', () => {
+    const message = reservationMessage({ id: 'reservation', professional_name: 'Artista', specialty: 'Fine line', starts_at: '2027-01-20T13:30:00Z', price: 12000, whatsapp: '' }, 'Cliente', 'Cromatic', 'https://shopeeclik.lovable.app/tienda/cromatic', '  Flor fina en el antebrazo  ');
+    expect(message).toContain('Idea o detalle: Flor fina en el antebrazo');
+    expect(message).not.toContain('  Flor fina');
+  });
 });

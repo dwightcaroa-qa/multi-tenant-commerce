@@ -170,7 +170,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
       {d.aboutText && <section id="nosotros" className="bg-secondary">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-20 md:grid-cols-2">
           <h2 className="font-display text-4xl uppercase md:text-5xl">{d.aboutTitle}</h2>
-          <p className="text-lg text-muted-foreground">{d.aboutText}</p>
+          <p className={servicesOn ? 'text-lg text-foreground' : 'text-lg text-muted-foreground'}>{d.aboutText}</p>
         </div>
       </section>}
 

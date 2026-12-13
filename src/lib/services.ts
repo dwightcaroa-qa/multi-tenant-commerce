@@ -40,6 +40,7 @@ export function chileInstant(day: string, time: string) {
   return result;
 }
 export const samplePaths = (value: unknown): string[] => Array.isArray(value) ? value.filter((p): p is string => typeof p === 'string') : [];
-export function reservationMessage(r: Reservation, customer: string, storeName: string, storeUrl: string) {
-  return `Hola ${storeName}, soy ${customer}. Solicité una cita pendiente de confirmación.\nCódigo: ${r.id}\nProfesional: ${r.professional_name}\nEspecialidad: ${r.specialty}\nHorario: ${serviceDateTime(r.starts_at)} (hora de Chile)\nPrecio: ${formatCLP(r.price)}\nTienda: ${storeUrl}\nQuiero coordinar la confirmación de mi cita.`;
+export function reservationMessage(r: Reservation, customer: string, storeName: string, storeUrl: string, idea = '') {
+  const details = idea.trim() ? `\nIdea o detalle: ${idea.trim()}` : '';
+  return `Hola ${storeName}, soy ${customer}. Solicité una cita pendiente de confirmación.\nCódigo: ${r.id}\nProfesional: ${r.professional_name}\nEspecialidad: ${r.specialty}\nHorario: ${serviceDateTime(r.starts_at)} (hora de Chile)\nPrecio: ${formatCLP(r.price)}${details}\nTienda: ${storeUrl}\nQuiero coordinar la confirmación de mi cita.`;
 }
