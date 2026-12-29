@@ -11,8 +11,9 @@ import { uploadImage } from '@/lib/image-upload';
 import { appointmentLabels, appointmentTransitions, chileInstant, samplePaths, serviceDateTime, type Appointment, type Professional, type ServiceSlot } from '@/lib/services';
 import { formatCLP } from '@/lib/products';
 import { ServiceDatePicker } from './ServiceDatePicker';
+import { cleanSocials, socialLabels, socialPlaceholders } from '@/lib/social-links';
 
-type Draft = { id?: string; name: string; specialty: string; bio: string; price: number; duration_minutes: number; photo: string; samples: string[]; active: boolean };
+type Draft = { id?: string; name: string; specialty: string; bio: string; price: number; duration_minutes: number; photo: string; samples: string[]; active: boolean; instagram: string; tiktok: string };
 export function ServiceAdmin({ storeId, slug, professionals, slots, appointments, images }: { storeId: string; slug: string; professionals: Professional[]; slots: ServiceSlot[]; appointments: Appointment[]; images: Record<string, string> }) {
   const query = useQueryClient();
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -27,16 +28,17 @@ export function ServiceAdmin({ storeId, slug, professionals, slots, appointments
   const run = (work: () => Promise<void>) => mutation.mutate(work);
   function edit(p?: Professional) {
     setPhoto(null); setSamples([]);
-    setDraft(p ? { ...p, samples: samplePaths(p.samples) } : { name: '', specialty: '', bio: '', price: 0, duration_minutes: 60, photo: '', samples: [], active: true });
+    setDraft(p ? { ...p, samples: samplePaths(p.samples) } : { name: '', specialty: '', bio: '', price: 0, duration_minutes: 60, photo: '', samples: [], active: true, instagram: '', tiktok: '' });
   }
   async function saveProfile() {
     if (!draft) return;
     if (draft.samples.length + samples.length > 6) throw new Error('Puedes guardar hasta 6 muestras.');
+    const socials = cleanSocials({ instagram: draft.instagram, tiktok: draft.tiktok });
     const image = photo ? await uploadImage(photo, 'store-images', `${storeId}/professionals`) : draft.photo;
     const paths = [...draft.samples];
     for (const file of samples) paths.push(await uploadImage(file, 'store-images', `${storeId}/professionals`));
     const { id, ...values } = draft;
-    const row = { ...values, name: values.name.trim(), specialty: values.specialty.trim(), store_id: storeId, photo: image, samples: paths };
+    const row = { ...values, name: values.name.trim(), specialty: values.specialty.trim(), store_id: storeId, photo: image, samples: paths, ...socials };
     const result = id ? await supabase.from('store_professionals').update(row).eq('store_id', storeId).eq('id', id) : await supabase.from('store_professionals').insert(row);
     if (result.error) throw new Error('No pudimos guardar el profesional. Revisa los datos y tu acceso.');
     setDraft(null);
@@ -73,6 +75,7 @@ export function ServiceAdmin({ storeId, slug, professionals, slots, appointments
     <Dialog open={Boolean(draft)} onOpenChange={open => { if (!open && !mutation.isPending) setDraft(null); }}><DialogContent className="max-h-[90vh] overflow-y-auto"><DialogHeader><DialogTitle>{draft?.id ? 'Editar profesional' : 'Nuevo profesional'}</DialogTitle><DialogDescription>Publica información real y hasta seis fotos de muestras. Las fotos se guardan de forma privada.</DialogDescription></DialogHeader>{draft && <form className="space-y-4" onSubmit={e => { e.preventDefault(); run(saveProfile); }}>
       <label className="block space-y-1 text-sm">Nombre del profesional<Input required maxLength={120} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} /></label><label className="block space-y-1 text-sm">Especialidad / rol<Input required maxLength={120} value={draft.specialty} onChange={e => setDraft({ ...draft, specialty: e.target.value })} /></label><label className="block space-y-1 text-sm">Descripción<textarea maxLength={2000} className="min-h-24 w-full rounded-md border border-input bg-background p-3" value={draft.bio} onChange={e => setDraft({ ...draft, bio: e.target.value })} /></label>
       <div className="grid grid-cols-2 gap-4"><label className="space-y-1 text-sm">Precio del servicio (CLP)<Input type="number" required min={0} step={1} value={draft.price} onChange={e => setDraft({ ...draft, price: Number(e.target.value) })} /></label><label className="space-y-1 text-sm">Duración (minutos)<Input type="number" required min={5} max={480} step={1} value={draft.duration_minutes} onChange={e => setDraft({ ...draft, duration_minutes: Number(e.target.value) })} /></label></div>
+      <fieldset className="space-y-3"><legend className="text-sm font-semibold">Redes sociales (opcional)</legend><div className="grid gap-4 sm:grid-cols-2">{(['instagram', 'tiktok'] as const).map(network => <label key={network} className="block space-y-1 text-sm">{socialLabels[network]} del profesional<Input maxLength={200} autoCapitalize="none" placeholder={socialPlaceholders[network]} value={draft[network]} onChange={e => setDraft({ ...draft, [network]: e.target.value })} /></label>)}</div></fieldset>
       <label className="block space-y-1 text-sm">Foto de perfil<Input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setPhoto(e.target.files?.[0] ?? null)} /></label>{images[draft.photo] && <img src={images[draft.photo]} alt="Foto actual del profesional" width={80} height={80} className="size-20 rounded-full object-cover" />}<label className="block space-y-1 text-sm">Fotos de trabajos / muestras<Input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={e => setSamples(Array.from(e.target.files ?? []))} /></label><p className="text-xs text-muted-foreground">{draft.samples.length + samples.length} de 6 muestras</p><div className="flex flex-wrap gap-2">{draft.samples.map((p, i) => <Button key={p} variant="outline" type="button" className="h-11" onClick={() => setDraft({ ...draft, samples: draft.samples.filter(x => x !== p) })}>Quitar muestra {i + 1}</Button>)}</div>
       <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={draft.active} onChange={e => setDraft({ ...draft, active: e.target.checked })} />Visible en la tienda</label><Button type="submit" className="h-11 w-full" disabled={mutation.isPending}>{mutation.isPending ? 'Guardando…' : 'Guardar profesional'}</Button>
     </form>}</DialogContent></Dialog>

@@ -20,6 +20,9 @@ export const defaultDesign = {
   heroImage: '' as string,
   subtitle: '',
   secondaryColor: '#f0f1f3',
+  instagram: '',
+  tiktok: '',
+  facebook: '',
 };
 export type Design = typeof defaultDesign;
 

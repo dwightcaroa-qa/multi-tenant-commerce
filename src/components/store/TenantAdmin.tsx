@@ -57,6 +57,7 @@ import {
 import { categoryLabel } from "@/lib/category-label";
 import { productSchema } from "@/lib/store.schemas";
 import { uploadImage } from "@/lib/image-upload";
+import { cleanSocials, socialLabels, socialNetworks, socialPlaceholders } from "@/lib/social-links";
 import { bodyFonts, displayFonts, tenantDesign, designStyle, type Design } from "@/lib/design";
 
 type AdminTab = "catalog" | "design" | "orders" | "inventory" | "services";
@@ -334,6 +335,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
       return;
     }
     await act(async () => {
+      const socials = cleanSocials({ instagram: design.instagram, tiktok: design.tiktok, facebook: design.facebook });
       const heroImage = hero
         ? await uploadImage(hero, "store-images", `${storeId}/hero`)
         : tenantDesign(data.store.design, data.store.name, data.store.legacy_samples).heroImage;
@@ -342,10 +344,11 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
         .update({
           name: design.storeName.trim(),
           whatsapp: phone,
-          design: { ...design, heroImage },
+          design: { ...design, ...socials, heroImage },
         })
         .eq("id", storeId);
       if (error) throw error;
+      setDesign((current) => ({ ...current, ...socials }));
       if (hero) setHeroPreview(URL.createObjectURL(hero));
       setHero(null);
     }, "Diseño guardado");
@@ -1019,6 +1022,26 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                     onChange={(event) => setPhone(event.target.value)}
                   />
                 </label>
+                <fieldset className="space-y-3 sm:col-span-2">
+                  <legend className="text-base font-bold text-foreground">Redes sociales</legend>
+                  <p className="text-sm text-muted-foreground">
+                    Opcional. Escribe el usuario (por ejemplo @mitienda) o pega el enlace del perfil. Se muestran como íconos al pie de tu tienda.
+                  </p>
+                  <div className="grid gap-4">
+                    {socialNetworks.map((network) => (
+                      <label key={network} className="space-y-1 text-sm font-medium text-foreground">
+                        <span>{socialLabels[network]}</span>
+                        <Input
+                          maxLength={200}
+                          autoCapitalize="none"
+                          placeholder={socialPlaceholders[network]}
+                          value={design[network]}
+                          onChange={(event) => setDesign({ ...design, [network]: event.target.value })}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
               </div>
               <Button disabled={busy} className="mt-5 w-full sm:w-auto">
                 <Save />

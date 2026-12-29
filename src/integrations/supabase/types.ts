@@ -400,12 +400,14 @@ export type Database = {
           created_at: string
           duration_minutes: number
           id: string
+          instagram: string
           name: string
           photo: string
           price: number
           samples: NonNullable<Json>
           specialty: string
           store_id: string
+          tiktok: string
         }
         ComputedFields: never
         Insert: {
@@ -414,12 +416,14 @@ export type Database = {
           created_at?: string
           duration_minutes?: number
           id?: string
+          instagram?: string
           name: string
           photo?: string
           price?: number
           samples?: NonNullable<Json>
           specialty?: string
           store_id: string
+          tiktok?: string
         }
         Update: {
           active?: boolean
@@ -427,12 +431,14 @@ export type Database = {
           created_at?: string
           duration_minutes?: number
           id?: string
+          instagram?: string
           name?: string
           photo?: string
           price?: number
           samples?: NonNullable<Json>
           specialty?: string
           store_id?: string
+          tiktok?: string
         }
         Relationships: [
           {

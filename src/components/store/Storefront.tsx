@@ -15,6 +15,7 @@ import { filterProducts, filterValues, productAvailable, type Filters, type Sort
 import hero from "@/assets/hero.jpg";
 import { StoreVisitTracker } from './StoreVisitTracker';
 import { ServiceShowcase } from './ServiceShowcase';
+import { SocialLinks } from './SocialLinks';
 
 export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
   const { data: catalog } = useSuspenseQuery(tenantCatalogQuery(slug));
@@ -174,7 +175,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
         </div>
       </section>}
 
-      <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">© {new Date().getFullYear()} {d.storeName} · {d.footerText}</footer>
+      <footer className="border-t border-border px-4 py-8 text-center text-sm text-muted-foreground"><SocialLinks owner={d.storeName} links={d} whatsapp={catalog.store.whatsapp} className="mb-4 justify-center" />© {new Date().getFullYear()} {d.storeName} · {d.footerText}</footer>
       <CartDrawer slug={slug} />
     </div>
   );

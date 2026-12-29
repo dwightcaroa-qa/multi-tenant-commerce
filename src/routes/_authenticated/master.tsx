@@ -65,6 +65,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { pageMeta } from '@/lib/page-meta';
 import { demoStore } from '@/lib/demo-store';
 import { masterActionError } from '@/lib/master-errors';
+import { cleanSocials, socialLabels, socialNetworks, socialPlaceholders } from '@/lib/social-links';
 import { PUBLISHED_STOREFRONT_ORIGIN, adminAccessUrl, publicStorefrontOrigin, storefrontSlug, storefrontUrl } from '@/lib/store-address';
 import { storeVisitsQuery, StoreVisitSummary } from '@/components/store/StoreVisitsPanel';
 
@@ -114,6 +115,7 @@ function MasterPanel() {
   const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const [type, setType] = useState('otro');
+  const [socials, setSocials] = useState({ instagram: '', tiktok: '', facebook: '' });
   const slug = storefrontSlug(name, data.stores.map((s) => s.slug));
 
   // Search & filter states
@@ -173,7 +175,8 @@ function MasterPanel() {
   async function create(e: FormEvent) {
     e.preventDefault();
     await act(async () => {
-      const { error } = await supabase.rpc('provision_addressed_store', {
+      const links = cleanSocials(socials);
+      const { data: storeId, error } = await supabase.rpc('provision_addressed_store', {
         store_name: name,
         store_slug: slug,
         admin_email: email.trim().toLowerCase(),
@@ -182,6 +185,13 @@ function MasterPanel() {
         local_address: address,
       });
       if (error) throw error;
+      if (Object.values(links).some(Boolean)) {
+        const saved = await supabase.from('stores').select('design').eq('id', storeId).single();
+        const design = saved.data?.design && typeof saved.data.design === 'object' && !Array.isArray(saved.data.design) ? saved.data.design : {};
+        const update = saved.error ? saved : await supabase.from('stores').update({ design: { ...design, ...links } }).eq('id', storeId);
+        if (update.error) toast.error('La tienda se creó, pero no pudimos guardar sus redes sociales. Agrégalas desde el panel de la tienda.');
+      }
+      setSocials({ instagram: '', tiktok: '', facebook: '' });
       setName('');
       setAddress('');
       setEmail('');
@@ -812,6 +822,24 @@ function MasterPanel() {
                 onChange={(e) => setAddress(e.target.value)}
               />
             </div>
+
+            <fieldset className="space-y-1.5">
+              <legend className="text-sm font-medium text-foreground">Redes sociales (Opcional)</legend>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {socialNetworks.map((network) => (
+                  <Input
+                    key={network}
+                    maxLength={200}
+                    autoCapitalize="none"
+                    aria-label={`${socialLabels[network]} de la tienda`}
+                    placeholder={socialPlaceholders[network]}
+                    value={socials[network]}
+                    onChange={(e) => setSocials({ ...socials, [network]: e.target.value })}
+                  />
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">Usuario con @ o enlace del perfil.</p>
+            </fieldset>
 
             <div className="space-y-1.5">
               <label className="text-sm font-medium text-foreground">
