@@ -742,6 +742,7 @@ export type Database = {
       get_public_store: {
         Args: { store_slug: string }
         Returns: {
+          address: string
           design: Json
           id: string
           legacy_samples: boolean

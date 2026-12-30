@@ -24,6 +24,8 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
   const money = storeMoney(d);
   const servicesOn = catalog.store.store_type === 'servicio';
   const merchOn = !servicesOn || isModuleOn(catalog.store.modules, 'merch');
+  const address = (catalog.store.address ?? '').trim();
+  const locationUrl = address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : '';
   const products = catalog.products.filter(p => (p.stock ?? 0) > 0 && p.status !== 'vendido');
   const categories = catalog.categories;
   const [cat, setCat] = useState<Category | "todo">("todo");
@@ -56,27 +58,51 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
   const clearFilters = () => { setCat('todo'); setQ(''); setFilters({ options: {}, attributes: {} }); setSort('nuevos'); };
   const parsePrice = (raw: string) => { const n = Number(raw); return raw.trim() !== '' && Number.isFinite(n) && n >= 0 ? priceFromInput(n, money) : undefined; };
   const pick = (c: Category | "todo") => { setCat(c); setMenuOpen(false); document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" }); };
-  const navItems = [...(merchOn ? categories : []), { id: "about" as const, label: "Sobre Nosotros" }];
+  const goTo = (id: string) => {
+    setMenuOpen(false);
+    if (id === 'inicio') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+    if (id === 'catalogo') setCat('todo');
+    document.getElementById(id)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+  };
+  const navItems: { id: string; label: string; href?: string }[] = servicesOn
+    ? [
+        { id: 'servicios', label: 'Artistas' },
+        ...(merchOn ? [{ id: 'catalogo', label: 'Mercancía' }] : []),
+        { id: 'nosotros', label: 'Sobre nosotros' },
+        ...(locationUrl ? [{ id: 'ubicacion', label: 'Ubicación', href: locationUrl }] : []),
+      ]
+    : [
+        { id: 'inicio', label: 'Inicio' },
+        { id: 'catalogo', label: 'Catálogo' },
+        { id: 'nosotros', label: 'Sobre nosotros' },
+        { id: 'contacto', label: 'Contacto' },
+      ];
 
   return (
-    <div className="min-h-screen bg-background" style={designStyle(d)}>
+    <div id="inicio" className="min-h-screen bg-background" style={designStyle(d)}>
       <StoreVisitTracker storeId={catalog.store.id} slug={slug} />
       <div className="bg-foreground py-2 text-center text-xs uppercase tracking-[0.2em] text-background">
         {d.announcement}
       </div>
 
       <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menú">{menuOpen ? <X /> : <Menu />}</Button>
-          <a href={`/tienda/${slug}`} title={d.storeName} className={servicesOn ? 'min-w-0 max-w-48 truncate font-brand text-lg font-bold md:text-2xl' : 'max-w-48 break-words font-display text-lg uppercase md:text-2xl'}>{catalog.logo ? <img src={catalog.logo} alt={d.storeName} className="h-10 max-w-40 object-contain" /> : d.storeName}</a>
-          <nav className="hidden max-w-[55%] flex-wrap gap-2 text-sm lg:flex">
-            {navItems.map((c) => (
-              <Button variant="ghost" key={c.id} onClick={() => (c.id === "about" ? document.getElementById("nosotros")?.scrollIntoView({ behavior: "smooth" }) : pick(c.id))}
-                className={`uppercase transition-colors hover:text-primary ${cat === c.id ? "text-primary" : ""}`}>{c.label}</Button>
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4">
+          <Button variant="ghost" size="icon" className="shrink-0 lg:hidden" onClick={() => setMenuOpen(!menuOpen)} aria-label="Menú">{menuOpen ? <X /> : <Menu />}</Button>
+          <a href={`/tienda/${slug}`} title={d.storeName} className={`min-w-0 max-w-48 flex-1 truncate lg:flex-none ${servicesOn ? 'font-brand text-lg font-bold md:text-2xl' : 'font-display text-lg uppercase md:text-2xl'}`}>{catalog.logo ? <img src={catalog.logo} alt={d.storeName} className="h-10 max-w-32 object-contain sm:max-w-40" /> : d.storeName}</a>
+          <nav aria-label="Navegación de la tienda" className="hidden min-w-0 flex-1 flex-nowrap items-center justify-center gap-0.5 text-sm lg:flex">
+            {navItems.map((item) => item.href ? (
+              <Button asChild variant="ghost" key={item.id} className="shrink-0 whitespace-nowrap px-2 text-xs uppercase transition-colors hover:text-primary xl:px-3 xl:text-sm">
+                <a href={item.href} target="_blank" rel="noopener noreferrer" title="Abrir ubicación en Google Maps">{item.label}</a>
+              </Button>
+            ) : (
+              <Button variant="ghost" key={item.id} onClick={() => goTo(item.id)} className="shrink-0 whitespace-nowrap px-2 text-xs uppercase transition-colors hover:text-primary xl:px-3 xl:text-sm">{item.label}</Button>
             ))}
           </nav>
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" onClick={() => setSearchOpen(!searchOpen)} aria-label="Buscar"><Search className="h-5 w-5" /></Button>
+          <div className="flex shrink-0 items-center gap-0.5">
+            <Button variant="ghost" size="icon" className="shrink-0" onClick={() => setSearchOpen(!searchOpen)} aria-label="Buscar"><Search className="h-5 w-5" /></Button>
             <AccountLink />
             {merchOn && <Button variant="ghost" size="icon" className="relative" onClick={() => setOpen(true)} aria-label="Carrito">
               <ShoppingBag className="h-5 w-5" />
@@ -90,9 +116,13 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
           </div>
         )}
         {menuOpen && (
-          <nav className="flex flex-col border-t border-border px-4 py-2 lg:hidden">
-            {navItems.map((c) => (
-              <Button variant="ghost" key={c.id} onClick={() => (c.id === "about" ? (setMenuOpen(false), document.getElementById("nosotros")?.scrollIntoView()) : pick(c.id))} className="justify-start py-3 text-left uppercase">{c.label}</Button>
+          <nav aria-label="Navegación de la tienda" className="flex flex-nowrap gap-0 overflow-x-auto border-t border-border px-2 py-2 lg:hidden">
+            {navItems.map((item) => item.href ? (
+              <Button asChild variant="ghost" key={item.id} className="h-11 shrink-0 whitespace-nowrap px-2 text-xs uppercase">
+                <a href={item.href} target="_blank" rel="noopener noreferrer" title="Abrir ubicación en Google Maps" onClick={() => setMenuOpen(false)}>{item.label}</a>
+              </Button>
+            ) : (
+              <Button variant="ghost" key={item.id} onClick={() => goTo(item.id)} className="h-11 shrink-0 whitespace-nowrap px-2 text-xs uppercase">{item.label}</Button>
             ))}
           </nav>
         )}
@@ -113,7 +143,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
 
       {servicesOn && <ServiceShowcase storeId={catalog.store.id} storeName={catalog.store.name} slug={slug} professionals={catalog.professionals} slots={catalog.serviceSlots} images={catalog.serviceImages} money={money} />}
 
-      {merchOn && <section id="catalogo" className="mx-auto max-w-7xl px-4 py-20">
+      {merchOn && <section id="catalogo" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-20">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <h2 className="font-display text-4xl uppercase">{categories.find((c) => c.id === cat)?.id === "todo" ? (servicesOn ? 'Merch / Productos adicionales' : 'Toda la colección') : categories.find((c) => c.id === cat)?.label}</h2>
           <div className="flex flex-wrap gap-2">
@@ -171,14 +201,14 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
         )}
       </section>}
 
-      {d.aboutText && <section id="nosotros" className="bg-secondary">
+      <section id="nosotros" className="scroll-mt-20 bg-secondary">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-20 md:grid-cols-2">
           <h2 className="font-display text-4xl uppercase md:text-5xl">{d.aboutTitle}</h2>
-          <p className={servicesOn ? 'text-lg text-foreground' : 'text-lg text-muted-foreground'}>{d.aboutText}</p>
+          {d.aboutText && <p className={servicesOn ? 'text-lg text-foreground' : 'text-lg text-muted-foreground'}>{d.aboutText}</p>}
         </div>
-      </section>}
+      </section>
 
-      <footer className="border-t border-border px-4 py-8 text-center text-sm text-muted-foreground"><SocialLinks owner={d.storeName} links={d} whatsapp={catalog.store.whatsapp} className="mb-4 justify-center" />© {new Date().getFullYear()} {d.storeName} · {d.footerText}</footer>
+      <footer id="contacto" className="scroll-mt-20 border-t border-border px-4 py-8 text-center text-sm text-muted-foreground"><SocialLinks owner={d.storeName} links={d} whatsapp={catalog.store.whatsapp} className="mb-4 justify-center" />© {new Date().getFullYear()} {d.storeName} · {d.footerText}</footer>
       <CartDrawer slug={slug} />
     </div>
   );

@@ -169,6 +169,13 @@
       "when": 1798641851503,
       "tag": "0023_directory_store_currency",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798645645806,
+      "tag": "0024_public_store_address",
+      "breakpoints": true
     }
   ]
 }
