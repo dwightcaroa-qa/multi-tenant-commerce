@@ -498,7 +498,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
   const tabItems: { id: AdminTab; label: string; icon: typeof Package }[] = [
     ...(data.store.store_type === 'servicio' ? [{ id: 'services' as const, label: 'Profesionales y citas', icon: LayoutGrid }] : []),
     { id: "catalog", label: "Catálogo", icon: LayoutGrid },
-    { id: "design", label: "Diseño y Marca", icon: Palette },
+    { id: "design", label: "Diseño y redes sociales", icon: Palette },
     { id: "orders", label: "Pedidos", icon: ShoppingBag },
     { id: "inventory", label: "Inventario & Ventas", icon: TrendingUp },
   ];
@@ -873,6 +873,32 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
         <div role="tabpanel" className="mt-6 grid items-start gap-6 lg:grid-cols-2">
           <form onSubmit={saveDesign} className="space-y-5">
             <SectionCard>
+                <fieldset className="space-y-3">
+                  <legend className="text-base font-bold text-foreground">Redes sociales</legend>
+                  <p className="text-sm text-muted-foreground">
+                    Opcional. Escribe el usuario (por ejemplo @mitienda) o pega el enlace del perfil. Se muestran como íconos al pie de tu tienda.
+                  </p>
+                  <div className="grid gap-4">
+                    {socialNetworks.map((network) => (
+                      <label key={network} className="space-y-1 text-sm font-medium text-foreground">
+                        <span>{socialLabels[network]}</span>
+                        <Input
+                          maxLength={200}
+                          autoCapitalize="none"
+                          placeholder={socialPlaceholders[network]}
+                          value={design[network]}
+                          onChange={(event) => setDesign({ ...design, [network]: event.target.value })}
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              <Button type="submit" variant="outline" disabled={busy} className="mt-5 min-h-11 w-full sm:w-auto">
+                <Save />
+                {busy ? "Guardando…" : "Guardar redes sociales"}
+              </Button>
+            </SectionCard>
+            <SectionCard>
               <div>
                 <h2 className="text-xl font-bold text-foreground">Logo y portada</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -1022,26 +1048,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                     onChange={(event) => setPhone(event.target.value)}
                   />
                 </label>
-                <fieldset className="space-y-3 sm:col-span-2">
-                  <legend className="text-base font-bold text-foreground">Redes sociales</legend>
-                  <p className="text-sm text-muted-foreground">
-                    Opcional. Escribe el usuario (por ejemplo @mitienda) o pega el enlace del perfil. Se muestran como íconos al pie de tu tienda.
-                  </p>
-                  <div className="grid gap-4">
-                    {socialNetworks.map((network) => (
-                      <label key={network} className="space-y-1 text-sm font-medium text-foreground">
-                        <span>{socialLabels[network]}</span>
-                        <Input
-                          maxLength={200}
-                          autoCapitalize="none"
-                          placeholder={socialPlaceholders[network]}
-                          value={design[network]}
-                          onChange={(event) => setDesign({ ...design, [network]: event.target.value })}
-                        />
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
+
               </div>
               <Button disabled={busy} className="mt-5 w-full sm:w-auto">
                 <Save />
