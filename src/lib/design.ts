@@ -23,6 +23,10 @@ export const defaultDesign = {
   instagram: '',
   tiktok: '',
   facebook: '',
+  country: 'CL',
+  currency: 'CLP',
+  usdReference: '',
+  usdRate: '',
 };
 export type Design = typeof defaultDesign;
 

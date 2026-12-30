@@ -9,13 +9,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { supabase } from '@/integrations/supabase/client';
-import { formatCLP } from '@/lib/products';
+import { defaultMoney, formatMoney, usdReference, type StoreMoney } from '@/lib/currency';
 import { reservationMessage, reservationSchema, samplePaths, serviceDay, serviceTime, serviceDateTime, type Professional, type AvailableSlot, type Reservation } from '@/lib/services';
 import { PUBLISHED_STOREFRONT_ORIGIN, storefrontUrl } from '@/lib/store-address';
 import { ServiceDatePicker } from './ServiceDatePicker';
 import { SocialLinks } from './SocialLinks';
 
-export function ServiceShowcase({ storeId, storeName, slug, professionals, slots, images }: { storeId: string; storeName: string; slug: string; professionals: Professional[]; slots: AvailableSlot[]; images: Record<string, string> }) {
+export function ServiceShowcase({ storeId, storeName, slug, professionals, slots, images, money = defaultMoney }: { money?: StoreMoney; storeId: string; storeName: string; slug: string; professionals: Professional[]; slots: AvailableSlot[]; images: Record<string, string> }) {
   const [specialty, setSpecialty] = useState('');
   const [selected, setSelected] = useState<Professional | null>(null);
   const [date, setDate] = useState<Date>();
@@ -33,7 +33,7 @@ export function ServiceShowcase({ storeId, storeName, slug, professionals, slots
     return reservationSchema.parse(data);
   }, onSuccess: r => {
     setDone(r);
-    const text = reservationMessage(r, name.trim(), storeName, storefrontUrl(origin, slug), idea.trim());
+    const text = reservationMessage(r, name.trim(), storeName, storefrontUrl(origin, slug), idea.trim(), money);
     if (r.whatsapp) window.open(`https://wa.me/${r.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
     void query.invalidateQueries({ queryKey: ['catalog', slug] });
     void query.invalidateQueries({ queryKey: ['admin-store', storeId] });
@@ -41,7 +41,7 @@ export function ServiceShowcase({ storeId, storeName, slug, professionals, slots
   const selectedSlots = slots.filter(s => s.professional_id === selected?.id);
   const daySlots = selectedSlots.filter(s => serviceDay(s.starts_at) === (date ? format(date, 'yyyy-MM-dd') : ''));
   const specialties = [...new Set(professionals.map(p => p.specialty).filter(Boolean))];
-  const message = done ? reservationMessage(done, name.trim(), storeName, storefrontUrl(origin, slug), idea.trim()) : '';
+  const message = done ? reservationMessage(done, name.trim(), storeName, storefrontUrl(origin, slug), idea.trim(), money) : '';
   const openProfessional = (professional: Professional) => {
     setSelected(professional);
     setDate(undefined);
@@ -78,7 +78,7 @@ export function ServiceShowcase({ storeId, storeName, slug, professionals, slots
             <label className="block space-y-1 text-sm">Tu nombre<Input required autoComplete="name" maxLength={120} value={name} onChange={e => setName(e.target.value)} /></label>
             <label className="block space-y-1 text-sm">Tu WhatsApp (con código de país)<Input required autoComplete="tel" inputMode="tel" pattern="[+0-9 ()-]{8,25}" maxLength={25} value={phone} onChange={e => setPhone(e.target.value)} /></label>
             <label className="block space-y-1 text-sm">¿Qué te gustaría hacerte? <span className="text-muted-foreground">(opcional)</span><Textarea maxLength={500} value={idea} onChange={e => setIdea(e.target.value)} placeholder="Cuéntanos tu idea, la zona del tatuaje o el estilo que buscas" className="min-h-24 resize-y" /></label>
-            <p className="text-sm font-semibold">{formatCLP(selected?.price ?? 0)} · {selected?.duration_minutes} min</p><Button type="submit" disabled={!slot || save.isPending} className="h-11 w-full">{save.isPending ? 'Guardando…' : 'Solicitar cita y abrir WhatsApp'}</Button>
+            <p className="text-sm font-semibold">{formatMoney(selected?.price ?? 0, money)} · {selected?.duration_minutes} min{usdReference(selected?.price ?? 0, money) && <span className="block text-xs font-normal text-muted-foreground">{usdReference(selected?.price ?? 0, money)}</span>}</p><Button type="submit" disabled={!slot || save.isPending} className="h-11 w-full">{save.isPending ? 'Guardando…' : 'Solicitar cita y abrir WhatsApp'}</Button>
           </form>
         </section>
       </div>}

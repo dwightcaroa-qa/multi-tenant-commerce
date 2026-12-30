@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { demoStore } from '@/lib/demo-store';
 import { storeTypeLabel } from '@/lib/modules';
-import { formatCLP } from '@/lib/products';
+import { defaultMoney, formatMoney } from '@/lib/currency';
 import type { DirectoryStore, FeaturedProduct } from '@/lib/store.functions';
 
 type HeroProps = {
@@ -191,7 +191,7 @@ export function HeroSection({ stores, demoProduct }: HeroProps) {
                       </p>
                     </div>
                     <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-lg font-extrabold text-primary">{formatCLP(demoProduct.price)}</span>
+                      <span className="text-lg font-extrabold text-primary">{formatMoney(demoProduct.price, { ...defaultMoney, currency: demoProduct.currency })}</span>
                       <span className="rounded bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
                         {demoProduct.stock} disp.
                       </span>
@@ -212,9 +212,9 @@ export function HeroSection({ stores, demoProduct }: HeroProps) {
                   <span className="font-bold text-primary">Hola, hice el pedido #001</span>
                   <br />
                   • 1x <span className="font-bold">{demoProduct ? `${demoProduct.brand} ${demoProduct.model}` : 'Producto de prueba'}</span>{' '}
-                  ({demoProduct ? formatCLP(demoProduct.price) : '$49.990'})
+                  ({demoProduct ? formatMoney(demoProduct.price, { ...defaultMoney, currency: demoProduct.currency }) : '$49.990'})
                   <br />
-                  Total: <span className="font-bold text-primary">{demoProduct ? formatCLP(demoProduct.price) : '$49.990'}</span>
+                  Total: <span className="font-bold text-primary">{demoProduct ? formatMoney(demoProduct.price, { ...defaultMoney, currency: demoProduct.currency }) : '$49.990'}</span>
                 </div>
               </div>
 

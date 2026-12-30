@@ -62,3 +62,4 @@ use the editor.
 - No inventes cifras, testimonios, precios ni textos legales: deja un TODO y pregunta.
 - Verifica contraste AA con axe antes de dar un cambio por terminado.- Category names are normalized to uppercase via `src/lib/category-label.ts` on create/rename and shown uppercase in storefront and admin, so stores share one professional standard.
 - Social links are normalized and validated only in `src/lib/social-links.ts` (store links in `stores.design`, professional links as columns) and rendered through `SocialLinks`, so invalid or empty values never produce a link.
+- Store currency settings (country, currency, USD reference, manual rate) live in `stores.design` and are read only through `src/lib/currency.ts`; prices stay integers in the currency's smallest unit and the USD reference is computed at display time, so order RPCs and saved prices never change with the rate.

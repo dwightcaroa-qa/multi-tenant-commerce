@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Variant } from "@/lib/variants";
+import { defaultMoney, priceFromInput, priceStep, priceToInput, type StoreMoney } from "@/lib/currency";
 import { appendBatchVariants, batchOptions, missingBatchOptions } from "@/lib/variant-batch";
 
 export type GalleryItem = { path?: string; file?: File; url: string };
@@ -12,10 +13,12 @@ export function VariantsEditor({
   axes,
   value,
   onChange,
+  money = defaultMoney,
 }: {
   axes: string[];
   value: Variant[];
   onChange: (v: Variant[]) => void;
+  money?: StoreMoney;
 }) {
   const [includeColor, setIncludeColor] = useState(false);
   const baseNames = [...new Set([...(axes.length ? axes : ["opción"]), ...value.flatMap(v => Object.keys(v.options ?? {}))])];
@@ -30,7 +33,7 @@ export function VariantsEditor({
   const combinations = batchOptions(names, batch);
   const missing = missingBatchOptions(value, names, batch);
   const stock = Number(batchStock);
-  const price = batchPrice.trim() ? Number(batchPrice) : null;
+  const price = batchPrice.trim() ? priceFromInput(Number(batchPrice), money) : null;
   const validBatch = batchStock.trim() && Number.isInteger(stock) && stock >= 0 && (price === null || (Number.isFinite(price) && price >= 0));
   const set = (i: number, patch: Partial<Variant>) =>
     onChange(
@@ -55,7 +58,7 @@ export function VariantsEditor({
         <div className="grid gap-3 sm:grid-cols-2">
           {names.map(a => <label key={a} className="min-w-0 space-y-1 text-sm"><span>{/^(tallas?|size|sizes)$/i.test(a) ? "Tallas" : /^(colores?|colou?r)$/i.test(a) ? "Colores" : a} (separados por coma o /)</span><Input aria-label={`Lista de ${a}`} placeholder={/^(tallas?|size|sizes)$/i.test(a) ? "S, M, L" : /^(colores?|colou?r)$/i.test(a) ? "Negro, Blanco, Verde" : "Opción 1, Opción 2"} value={batch[a] ?? ""} onChange={e => { setBatch({ ...batch, [a]: e.target.value }); setNotice(""); }} /></label>)}
           <label className="space-y-1 text-sm"><span>Stock por combinación</span><Input aria-label="Stock por combinación" type="number" min={0} step={1} value={batchStock} onChange={e => setBatchStock(e.target.value)} /></label>
-          <label className="space-y-1 text-sm"><span>Precio por combinación (opcional)</span><Input aria-label="Precio por combinación" type="number" min={0} placeholder="Precio del producto" value={batchPrice} onChange={e => setBatchPrice(e.target.value)} /></label>
+          <label className="space-y-1 text-sm"><span>Precio por combinación (opcional)</span><Input aria-label="Precio por combinación" type="number" min={0} step={priceStep(money)} placeholder="Precio del producto" value={batchPrice} onChange={e => setBatchPrice(e.target.value)} /></label>
         </div>
         {combinations.length > 0 && <p className="text-sm text-muted-foreground">{missing.length} combinaciones nuevas · {combinations.length - missing.length} existentes · {validBatch ? missing.length * stock : 0} unidades nuevas</p>}
         <Button type="button" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal" disabled={!missing.length || !validBatch} onClick={() => {
@@ -92,10 +95,11 @@ export function VariantsEditor({
             aria-label="Precio de la variante"
             type="number"
             min={0}
+            step={priceStep(money)}
             placeholder="Precio (opcional)"
-            value={v.price ?? ""}
+            value={v.price == null ? "" : priceToInput(v.price, money)}
             onChange={(e) =>
-              set(i, { price: e.target.value === "" ? null : Number(e.target.value) })
+              set(i, { price: e.target.value === "" ? null : priceFromInput(Number(e.target.value), money) })
             }
           />
           <Button

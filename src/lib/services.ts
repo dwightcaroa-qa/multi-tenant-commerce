@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Database } from '@/integrations/supabase/types';
-import { formatCLP } from './products';
+import { defaultMoney, formatMoney, usdReference, type StoreMoney } from './currency';
 
 export type Professional = Database['public']['Tables']['store_professionals']['Row'];
 export type ServiceSlot = Database['public']['Tables']['store_service_slots']['Row'];
@@ -40,7 +40,8 @@ export function chileInstant(day: string, time: string) {
   return result;
 }
 export const samplePaths = (value: unknown): string[] => Array.isArray(value) ? value.filter((p): p is string => typeof p === 'string') : [];
-export function reservationMessage(r: Reservation, customer: string, storeName: string, storeUrl: string, idea = '') {
+export function reservationMessage(r: Reservation, customer: string, storeName: string, storeUrl: string, idea = '', money: StoreMoney = defaultMoney) {
+  const ref = usdReference(r.price, money);
   const details = idea.trim() ? `\nIdea o detalle: ${idea.trim()}` : '';
-  return `Hola ${storeName}, soy ${customer}. Solicité una cita pendiente de confirmación.\nCódigo: ${r.id}\nProfesional: ${r.professional_name}\nEspecialidad: ${r.specialty}\nHorario: ${serviceDateTime(r.starts_at)} (hora de Chile)\nPrecio: ${formatCLP(r.price)}${details}\nTienda: ${storeUrl}\nQuiero coordinar la confirmación de mi cita.`;
+  return `Hola ${storeName}, soy ${customer}. Solicité una cita pendiente de confirmación.\nCódigo: ${r.id}\nProfesional: ${r.professional_name}\nEspecialidad: ${r.specialty}\nHorario: ${serviceDateTime(r.starts_at)} (hora de Chile)\nPrecio: ${formatMoney(r.price, money)}${ref ? ` (${ref})` : ''}${details}\nTienda: ${storeUrl}\nQuiero coordinar la confirmación de mi cita.`;
 }

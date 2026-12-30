@@ -162,6 +162,13 @@
       "when": 1798641504049,
       "tag": "0022_directory_logo_banner_socials",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798641851503,
+      "tag": "0023_directory_store_currency",
+      "breakpoints": true
     }
   ]
 }

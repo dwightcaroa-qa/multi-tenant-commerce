@@ -5,7 +5,7 @@ import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { tenantCatalogQuery } from '@/lib/store.queries';
-import { formatCLP } from '@/lib/products';
+import { formatMoney, storeMoney, usdReference } from '@/lib/currency';
 import { useOrder } from '@/components/store/OrderDialog';
 import { designStyle } from '@/lib/design';
 import { isModuleOn, readModules } from '@/lib/modules';
@@ -18,6 +18,7 @@ export function ProductPage({ id, slug = 'segundo-paso' }: { id: string; slug?: 
   const { data } = useSuspenseQuery(tenantCatalogQuery(slug));
   const product = data.products.find(p => p.id === id);
   const mods = data.store.modules;
+  const money = storeMoney(data.design);
   const [selection, setSelection] = useState<Selection>({});
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(false);
@@ -54,7 +55,8 @@ export function ProductPage({ id, slug = 'segundo-paso' }: { id: string; slug?: 
         <p className="text-muted-foreground">{product.brand}</p><h1 className="mt-2 font-display text-3xl">{product.model}</h1>
         {description && <p className="mt-6 whitespace-pre-line text-muted-foreground">{description}</p>}
         <p className={`mt-2 ${product.condition ? 'inline-flex rounded-full bg-brand-100 px-3 py-1 text-sm text-brand-700' : 'text-muted-foreground'}`}>{product.condition}</p>
-        <p className="mt-6 text-2xl font-semibold">{formatCLP(line?.price ?? product.price)}</p>
+        <p className="mt-6 text-2xl font-semibold">{formatMoney(line?.price ?? product.price, money)}</p>
+        {usdReference(line?.price ?? product.price, money) && <p className="mt-1 text-sm text-muted-foreground">{usdReference(line?.price ?? product.price, money)}</p>}
         {axes.map(axis => <fieldset key={axis.key} className="mt-6"><legend className="mb-2 font-medium">{axis.label}</legend><div className="flex flex-wrap gap-2">{axis.values.map(value => {
           const next = { ...effectiveSelection, [axis.key]: value };
           const out = variants.length > 0 && !matchingVariants(product, next, configuredAxes).some(v => variantAvailable(v) > 0);
@@ -63,7 +65,7 @@ export function ProductPage({ id, slug = 'segundo-paso' }: { id: string; slug?: 
         {!soldOut && <p className="mt-4 text-sm text-muted-foreground">Stock disponible: {units}</p>}
         {soldOut ? <p className="mt-4 font-semibold text-destructive">Agotado</p> : isLowStock(units) && <p className="mt-4 font-semibold text-primary">Quedan pocas unidades</p>}
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button className={`h-auto min-h-11 max-w-full whitespace-normal ${canOrder ? "bg-whatsapp text-on-whatsapp hover:bg-whatsapp/90" : ""}`} disabled={!canOrder} size="lg" onClick={() => { if (line) useOrder.getState().show({ storeId: data.store.id, phone: data.store.whatsapp, slug, lines: [{ product: line, qty: 1 }] }); }}>
+          <Button className={`h-auto min-h-11 max-w-full whitespace-normal ${canOrder ? "bg-whatsapp text-on-whatsapp hover:bg-whatsapp/90" : ""}`} disabled={!canOrder} size="lg" onClick={() => { if (line) useOrder.getState().show({ storeId: data.store.id, phone: data.store.whatsapp, slug, lines: [{ product: line, qty: 1 }], money }); }}>
             {canOrder && <WhatsAppIcon className="h-4 w-4" />}
             {soldOut ? 'Agotado' : needsChoice ? 'Elige tus opciones' : units < 1 ? 'Reservado' : 'Comprar por WhatsApp'}
           </Button>

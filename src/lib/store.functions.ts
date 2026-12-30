@@ -10,6 +10,7 @@ import { demoStore } from './demo-store';
 import { masterContactSchema, masterAccessSchema } from './master.schemas';
 import { PUBLISHED_STOREFRONT_ORIGIN } from './store-address';
 import { samplePaths } from './services';
+import { isCurrency, type CurrencyCode } from './currency';
 
 export type DirectoryStore = {
   id: string;
@@ -35,6 +36,7 @@ export type FeaturedProduct = {
   condition: string;
   stock: number;
   image: string;
+  currency: CurrencyCode;
 };
 
 export type DirectoryData = {
@@ -137,6 +139,7 @@ export const getStoreDirectory = createServerFn({ method: 'GET' })
       price: product.price,
       condition: product.condition,
       stock: product.stock,
+      currency: isCurrency(store.currency) ? store.currency : 'CLP',
       image: resolveProductImage(product.image, product.id, store.slug),
     });
 

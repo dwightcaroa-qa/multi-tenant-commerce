@@ -14,7 +14,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { storeTypeLabel } from '@/lib/modules';
-import { formatCLP } from '@/lib/products';
+import { defaultMoney, formatMoney } from '@/lib/currency';
 import type { FeaturedProduct } from '@/lib/store.functions';
 import { advisorWhatsAppUrl } from './ShopeeclikHeader';
 import { WhatsAppIcon } from '@/components/ui/whatsapp-icon';
@@ -112,7 +112,7 @@ export function FeaturedProductsSection({ products }: { products: FeaturedProduc
                     {product.brand} {product.model}
                   </h3>
                   <div className="mt-1.5 mb-3 flex items-baseline justify-between gap-2">
-                    <span className="text-lg font-extrabold text-primary">{formatCLP(product.price)}</span>
+                    <span className="text-lg font-extrabold text-primary">{formatMoney(product.price, { ...defaultMoney, currency: product.currency })}</span>
                     <span className="text-xs text-muted-foreground">{product.stock} disp.</span>
                   </div>
                 </div>

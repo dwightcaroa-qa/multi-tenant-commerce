@@ -6,7 +6,8 @@ import { tenantCatalogQuery } from '@/lib/store.queries';
 import { Button } from "@/components/ui/button";
 import { CartDrawer } from "@/components/store/CartDrawer";
 import { AccountLink } from "@/components/store/AccountLink";
-import { formatCLP, type Category } from "@/lib/products";
+import type { Category } from "@/lib/products";
+import { formatMoney, priceFromInput, priceStep, priceToInput, storeMoney, usdReference } from "@/lib/currency";
 import { useCart, cartCount } from "@/stores/cart";
 import { designStyle } from "@/lib/design";
 import { isModuleOn, readModules } from "@/lib/modules";
@@ -20,6 +21,7 @@ import { SocialLinks } from './SocialLinks';
 export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
   const { data: catalog } = useSuspenseQuery(tenantCatalogQuery(slug));
   const d = catalog.design;
+  const money = storeMoney(d);
   const servicesOn = catalog.store.store_type === 'servicio';
   const merchOn = !servicesOn || isModuleOn(catalog.store.modules, 'merch');
   const products = catalog.products.filter(p => (p.stock ?? 0) > 0 && p.status !== 'vendido');
@@ -52,7 +54,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
     Object.values(filters.options).some(Boolean) || Object.values(filters.attributes).some(Boolean) || sort !== 'nuevos',
   );
   const clearFilters = () => { setCat('todo'); setQ(''); setFilters({ options: {}, attributes: {} }); setSort('nuevos'); };
-  const parsePrice = (raw: string) => { const n = Number(raw); return raw.trim() !== '' && Number.isFinite(n) && n >= 0 ? n : undefined; };
+  const parsePrice = (raw: string) => { const n = Number(raw); return raw.trim() !== '' && Number.isFinite(n) && n >= 0 ? priceFromInput(n, money) : undefined; };
   const pick = (c: Category | "todo") => { setCat(c); setMenuOpen(false); document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" }); };
   const navItems = [...(merchOn ? categories : []), { id: "about" as const, label: "Sobre Nosotros" }];
 
@@ -109,7 +111,7 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
         </div>
       </section>
 
-      {servicesOn && <ServiceShowcase storeId={catalog.store.id} storeName={catalog.store.name} slug={slug} professionals={catalog.professionals} slots={catalog.serviceSlots} images={catalog.serviceImages} />}
+      {servicesOn && <ServiceShowcase storeId={catalog.store.id} storeName={catalog.store.name} slug={slug} professionals={catalog.professionals} slots={catalog.serviceSlots} images={catalog.serviceImages} money={money} />}
 
       {merchOn && <section id="catalogo" className="mx-auto max-w-7xl px-4 py-20">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
@@ -132,8 +134,8 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
               </select>
             </label>
           )}
-          <label className="space-y-1"><span className="block">Precio mínimo</span><input type="number" min={0} className="h-11 w-28 rounded-md border border-input bg-background px-3 text-foreground" value={filters.min ?? ''} onChange={e => setFilters({ ...filters, min: parsePrice(e.target.value) })} /></label>
-          <label className="space-y-1"><span className="block">Precio máximo</span><input type="number" min={0} className="h-11 w-28 rounded-md border border-input bg-background px-3 text-foreground" value={filters.max ?? ''} onChange={e => setFilters({ ...filters, max: parsePrice(e.target.value) })} /></label>
+          <label className="space-y-1"><span className="block">Precio mínimo</span><input type="number" min={0} step={priceStep(money)} className="h-11 w-28 rounded-md border border-input bg-background px-3 text-foreground" value={filters.min == null ? '' : priceToInput(filters.min, money)} onChange={e => setFilters({ ...filters, min: parsePrice(e.target.value) })} /></label>
+          <label className="space-y-1"><span className="block">Precio máximo</span><input type="number" min={0} step={priceStep(money)} className="h-11 w-28 rounded-md border border-input bg-background px-3 text-foreground" value={filters.max == null ? '' : priceToInput(filters.max, money)} onChange={e => setFilters({ ...filters, max: parsePrice(e.target.value) })} /></label>
           {otherAxes.map(a => values.options[a]?.length ? <label key={a} className="space-y-1"><span className="block capitalize">{a}</span><select className="h-11 rounded-md border border-input bg-background px-3 text-foreground" value={filters.options[a] ?? ''} onChange={e => setFilters({ ...filters, options: { ...filters.options, [a]: e.target.value } })}><option value="">Todas</option>{values.options[a]?.map(v => <option key={v}>{v}</option>)}</select></label> : null)}
           {otherFields.map(f => values.attributes[f]?.length ? <label key={f} className="space-y-1"><span className="block">{f}</span><select className="h-11 rounded-md border border-input bg-background px-3 text-foreground" value={filters.attributes[f] ?? ''} onChange={e => setFilters({ ...filters, attributes: { ...filters.attributes, [f]: e.target.value } })}><option value="">Todos</option>{values.attributes[f]?.map(v => <option key={v}>{v}</option>)}</select></label> : null)}
           <label className="space-y-1"><span className="block">Ordenar</span><select className="h-11 rounded-md border border-input bg-background px-3 text-foreground" value={sort} onChange={e => setSort(e.target.value as Sort)}><option value="nuevos">Más nuevos</option><option value="precio-asc">Precio: menor a mayor</option><option value="precio-desc">Precio: mayor a menor</option></select></label>
@@ -160,7 +162,8 @@ export function Storefront({ slug = 'segundo-paso' }: { slug?: string }) {
                     {(units < 1 || p.condition) && <span className="absolute left-2 top-2 max-w-[calc(100%-1rem)] break-words rounded-full bg-brand-100 px-2 py-1 text-[11px] font-medium uppercase text-brand-700">{units < 1 ? 'Agotado' : p.condition}</span>}
                   </div>
                   <h3 className="mt-3 line-clamp-2 min-h-12 break-words text-base font-medium leading-6">{p.brand} {p.model}</h3>
-                  <p className="mt-1 font-semibold">{formatCLP(p.price)}</p>
+                  <p className="mt-1 font-semibold">{formatMoney(p.price, money)}</p>
+                  {usdReference(p.price, money) && <p className="text-xs text-muted-foreground">{usdReference(p.price, money)}</p>}
                 </a>
               </article>
             ); })}

@@ -833,6 +833,7 @@ export type Database = {
       public_store_directory: {
         Args: Record<PropertyKey, never>
         Returns: {
+          currency: string
           facebook: string
           hero_path: string
           id: string

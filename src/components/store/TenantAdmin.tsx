@@ -34,6 +34,7 @@ import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -47,7 +48,8 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { adminStoreQuery } from "@/lib/store.queries";
-import { formatCLP, products as samples, type Product } from "@/lib/products";
+import { products as samples, type Product } from "@/lib/products";
+import { cleanMoney, countries, countryDefaults, currencies, currencyCodes, formatMoney, priceFromInput, priceStep, priceToInput, storeMoney } from "@/lib/currency";
 import {
   pruneSelectedIds,
   toggleAllVisibleIds,
@@ -150,6 +152,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
   const [design, setDesign] = useState(() =>
     tenantDesign(data.store.design, data.store.name, data.store.legacy_samples),
   );
+  const money = storeMoney(data.store.design);
   const [phone, setPhone] = useState(data.store.whatsapp);
   const [hero, setHero] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState("");
@@ -335,7 +338,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
       return;
     }
     await act(async () => {
-      const socials = cleanSocials({ instagram: design.instagram, tiktok: design.tiktok, facebook: design.facebook });
+      const socials = { ...cleanSocials({ instagram: design.instagram, tiktok: design.tiktok, facebook: design.facebook }), ...cleanMoney(design) };
       const heroImage = hero
         ? await uploadImage(hero, "store-images", `${storeId}/hero`)
         : tenantDesign(data.store.design, data.store.name, data.store.legacy_samples).heroImage;
@@ -533,7 +536,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
         </div>
       </div>
 
-      {tab === 'services' && data.store.store_type === 'servicio' && <div role="tabpanel" className="mt-6"><ServiceAdmin storeId={storeId} slug={data.store.slug} professionals={data.professionals} slots={data.serviceSlots} appointments={data.appointments} images={data.serviceImages} /></div>}
+      {tab === 'services' && data.store.store_type === 'servicio' && <div role="tabpanel" className="mt-6"><ServiceAdmin storeId={storeId} slug={data.store.slug} professionals={data.professionals} slots={data.serviceSlots} appointments={data.appointments} images={data.serviceImages} money={money} /></div>}
 
       {tab === "catalog" && (
         <div role="tabpanel" className="mt-6 space-y-6">
@@ -782,7 +785,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                         )}
                       </div>
                       <p className="mt-1 text-sm text-muted-foreground">
-                        {formatCLP(product.price)}
+                        {formatMoney(product.price, money)}
                         {product.size ? ` · ${product.size}` : ""}
                       </p>
                       <span
@@ -896,6 +899,64 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
               <Button type="submit" variant="outline" disabled={busy} className="mt-5 min-h-11 w-full sm:w-auto">
                 <Save />
                 {busy ? "Guardando…" : "Guardar redes sociales"}
+              </Button>
+            </SectionCard>
+            <SectionCard>
+              <fieldset className="space-y-3">
+                <legend className="text-base font-bold text-foreground">País y moneda</legend>
+                <p className="text-sm text-muted-foreground">
+                  Tus precios se muestran en la moneda que elijas. Cambiar la moneda no convierte los precios guardados: revísalos después.
+                </p>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="space-y-1 text-sm font-medium text-foreground">
+                    <span>País</span>
+                    <select
+                      className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+                      value={design.country}
+                      onChange={(event) => setDesign({ ...design, ...countryDefaults(event.target.value) })}
+                    >
+                      {countries.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                    </select>
+                  </label>
+                  <label className="space-y-1 text-sm font-medium text-foreground">
+                    <span>Moneda principal</span>
+                    <select
+                      className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm"
+                      value={design.currency}
+                      onChange={(event) => setDesign({ ...design, currency: event.target.value })}
+                    >
+                      {currencyCodes.map((code) => <option key={code} value={code}>{currencies[code].label}</option>)}
+                    </select>
+                  </label>
+                </div>
+                {design.currency !== "USD" && (
+                  <>
+                    <label className="flex min-h-11 items-center justify-between gap-3 text-sm font-medium text-foreground">
+                      <span>Mostrar referencia en USD</span>
+                      <Switch
+                        checked={storeMoney(design).usdReference}
+                        onCheckedChange={(on) => setDesign({ ...design, usdReference: on ? "si" : "no" })}
+                      />
+                    </label>
+                    <label className="block space-y-1 text-sm font-medium text-foreground">
+                      <span>Tasa de cambio manual (opcional)</span>
+                      <Input
+                        inputMode="decimal"
+                        maxLength={20}
+                        placeholder="Ej.: 36,50"
+                        value={design.usdRate}
+                        onChange={(event) => setDesign({ ...design, usdRate: event.target.value })}
+                      />
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        Cuánto vale 1 USD en tu moneda ({design.currency} por USD). Sin tasa, la referencia no se muestra.
+                      </span>
+                    </label>
+                  </>
+                )}
+              </fieldset>
+              <Button type="submit" variant="outline" disabled={busy} className="mt-5 min-h-11 w-full sm:w-auto">
+                <Save />
+                {busy ? "Guardando…" : "Guardar moneda"}
               </Button>
             </SectionCard>
             <SectionCard>
@@ -1154,6 +1215,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
               </p>
             </div>
             <OrdersPanel
+              money={money}
               orders={data.orders}
               busy={busy}
               storeName={data.store.name}
@@ -1199,7 +1261,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
               },
               {
                 label: "Total vendido",
-                value: formatCLP(revenue),
+                value: formatMoney(revenue, money),
                 icon: TrendingUp,
                 style: "bg-brand-50 text-brand-700",
               },
@@ -1259,7 +1321,7 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                       {sale.product_name} · {sale.quantity} unidad(es)
                     </span>
                     <span className="text-muted-foreground">
-                      {formatCLP(sale.quantity * sale.unit_price)} ·{" "}
+                      {formatMoney(sale.quantity * sale.unit_price, money)} ·{" "}
                       {new Date(sale.sold_at).toLocaleDateString("es-CL")}
                     </span>
                   </div>
@@ -1346,19 +1408,19 @@ export function TenantAdmin({ storeId }: { storeId: string }) {
                 </label>
               ))}
               <label className="block space-y-1">
-                <span>Precio (CLP)</span>
+                <span>Precio ({money.currency})</span>
                 <Input
                   type="number"
                   required
                   min={0}
-                  step={1}
-                  value={editing.price}
+                  step={priceStep(money)}
+                  value={priceToInput(editing.price, money)}
                   onChange={(event) =>
-                    setEditing({ ...editing, price: Number(event.target.value) })
+                    setEditing({ ...editing, price: priceFromInput(Number(event.target.value), money) })
                   }
                 />
               </label>
-              {variantsOn && <VariantsEditor axes={axes} value={variants} onChange={setVariants} />}
+              {variantsOn && <VariantsEditor axes={axes} value={variants} onChange={setVariants} money={money} />}
               {attrsOn && (
                 <AttributesEditor fields={productFields} value={attrs} onChange={setAttrs} />
               )}

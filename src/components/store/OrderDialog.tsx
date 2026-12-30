@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { supabase } from '@/integrations/supabase/client';
-import { formatCLP, type Product } from '@/lib/products';
+import type { Product } from '@/lib/products';
+import { defaultMoney, formatMoney, usdReference, type StoreMoney } from '@/lib/currency';
 import { whatsappSavedOrder, type SavedOrder } from '@/lib/whatsapp';
 import { orderNumber } from '@/lib/modules';
 import { useCart } from '@/stores/cart';
@@ -16,7 +17,7 @@ import { lineKey } from '@/lib/variants';
 import { orderSelectionNotes, selectionDetails } from '@/lib/product-options';
 import { publicStorefrontOrigin } from '@/lib/store-address';
 
-type Checkout = { storeId: string; phone: string; slug: string; lines: { product: Product; qty: number }[]; fromCart?: boolean };
+type Checkout = { storeId: string; phone: string; slug: string; lines: { product: Product; qty: number }[]; fromCart?: boolean; money?: StoreMoney };
 export const useOrder = create<{ checkout: Checkout | null; show: (c: Checkout) => void; close: () => void }>(set => ({
   checkout: null, show: checkout => set({ checkout }), close: () => set({ checkout: null }),
 }));
@@ -29,6 +30,7 @@ export function OrderDialog() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ url: string; number: number } | null>(null);
   const total = checkout?.lines.reduce((a, l) => a + l.qty * l.product.price, 0) ?? 0;
+  const money = checkout?.money ?? defaultMoney;
   function reset(open: boolean) { if (open || busy) return; close(); setDone(null); }
   async function submit(e: FormEvent) {
     e.preventDefault(); if (!checkout) return;
@@ -41,7 +43,7 @@ export function OrderDialog() {
       const { data, error } = await supabase.rpc('create_store_order', { target: checkout.storeId, buyer_name: name.trim(), buyer_phone: phone, order_notes: notes, order_items: checkout.lines.map(l => ({ product_id: l.product.id, variant_id: l.product.variant_id ?? null, qty: l.qty })) });
       if (error) throw new Error(error.message.includes('stock') ? error.message : 'No se pudo crear el pedido. Inténtalo de nuevo.');
       const order = data as unknown as SavedOrder;
-      setDone({ number: order.number, url: whatsappSavedOrder(order, { name: name.trim(), phone }, publicStorefrontOrigin(window.location.origin), checkout.phone, checkout.slug, '', checkout.lines.map(l => l.product.selected_options ?? {})) });
+      setDone({ number: order.number, url: whatsappSavedOrder(order, { name: name.trim(), phone }, publicStorefrontOrigin(window.location.origin), checkout.phone, checkout.slug, '', checkout.lines.map(l => l.product.selected_options ?? {}), money) });
       if (checkout.fromCart) { useCart.getState().clear(); useCart.getState().setOpen(false); }
       void queryClient.invalidateQueries({ queryKey: ['catalog', checkout.slug] });
     } catch (err) { toast.error(err instanceof Error ? err.message : 'No se pudo crear el pedido.'); }
@@ -64,8 +66,8 @@ export function OrderDialog() {
           <DialogTitle>Confirmar pedido</DialogTitle>
           <DialogDescription>Guardamos tu pedido y luego lo envías por WhatsApp.</DialogDescription>
         </DialogHeader>
-        <ul className="max-h-60 overflow-y-auto divide-y divide-border text-sm">{checkout?.lines.map(l => <li key={lineKey(l.product)} className="flex justify-between gap-3 py-2"><span className="min-w-0 break-words">{l.qty} × {l.product.brand} {l.product.model}<span className="block text-muted-foreground">{selectionDetails(l.product)}</span></span><span className="shrink-0">{formatCLP(l.qty * l.product.price)}</span></li>)}</ul>
-        <p className="flex justify-between text-lg font-semibold"><span>Total</span><span>{formatCLP(total)}</span></p>
+        <ul className="max-h-60 overflow-y-auto divide-y divide-border text-sm">{checkout?.lines.map(l => <li key={lineKey(l.product)} className="flex justify-between gap-3 py-2"><span className="min-w-0 break-words">{l.qty} × {l.product.brand} {l.product.model}<span className="block text-muted-foreground">{selectionDetails(l.product)}</span></span><span className="shrink-0">{formatMoney(l.qty * l.product.price, money)}</span></li>)}</ul>
+        <p className="flex justify-between text-lg font-semibold"><span>Total</span><span className="text-right">{formatMoney(total, money)}{usdReference(total, money) && <span className="block text-xs font-normal text-muted-foreground">{usdReference(total, money)}</span>}</span></p>
         <form onSubmit={submit} className="space-y-3">
           <label className="block space-y-1"><span>Tu nombre</span><Input required maxLength={80} value={name} onChange={e => setName(e.target.value)} /></label>
           <label className="block space-y-1"><span>Tu WhatsApp (con código de país)</span><Input required inputMode="tel" placeholder="56912345678" value={buyerPhone} onChange={e => setBuyerPhone(e.target.value)} /></label>

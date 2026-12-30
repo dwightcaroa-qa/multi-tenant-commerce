@@ -2,7 +2,7 @@ import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useCart, cartCount, cartTotal } from "@/stores/cart";
-import { formatCLP } from "@/lib/products";
+import { formatMoney, storeMoney, usdReference } from '@/lib/currency';
 import { useOrder } from '@/components/store/OrderDialog';
 import { tenantCatalogQuery } from '@/lib/store.queries';
 import { useQuery } from '@tanstack/react-query';
@@ -15,6 +15,7 @@ export function CartDrawer({ slug = 'segundo-paso' }: { slug?: string }) {
   const { lines: storedLines, open, setOpen, setQty } = useCart();
   const { data } = useQuery(tenantCatalogQuery(slug));
   const catalog = data?.products ?? [];
+  const money = storeMoney(data?.design);
   const axes = readModules(data?.store.modules)['variantes']?.axes ?? [];
   const lines = storedLines.filter(line => line.product.store_id === data?.store.id).flatMap(line => { const current = catalog.find(p => p.id === line.product.id); if (!current) return []; const product = refreshCartProduct(current, line.product, axes); return product ? [{ ...line, product }] : []; });
   const count = cartCount(lines);
@@ -48,14 +49,14 @@ export function CartDrawer({ slug = 'segundo-paso' }: { slug?: string }) {
                   </div>
                   <div className="flex flex-col items-end justify-between">
                     <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => setQty(lineKey(p), 0)} aria-label="Quitar"><Trash2 className="h-4 w-4" /></Button>
-                    <span className="font-semibold">{formatCLP(p.price * qty)}</span>
+                    <span className="font-semibold">{formatMoney(p.price * qty, money)}</span>
                   </div>
                 </div>
               ))}
             </div>
             <div className="space-y-3 border-t border-border p-4">
-              <div className="flex justify-between text-lg"><span>Subtotal</span><span className="font-bold">{formatCLP(cartTotal(lines))}</span></div>
-              <Button disabled={!data?.store.whatsapp} size="lg" className="w-full bg-whatsapp uppercase tracking-wider text-on-whatsapp hover:bg-whatsapp/90" onClick={() => { if (data) useOrder.getState().show({ storeId: data.store.id, phone: data.store.whatsapp, slug, lines, fromCart: true }); }}>
+              <div className="flex justify-between text-lg"><span>Subtotal</span><span className="text-right font-bold">{formatMoney(cartTotal(lines), money)}{usdReference(cartTotal(lines), money) && <span className="block text-xs font-normal text-muted-foreground">{usdReference(cartTotal(lines), money)}</span>}</span></div>
+              <Button disabled={!data?.store.whatsapp} size="lg" className="w-full bg-whatsapp uppercase tracking-wider text-on-whatsapp hover:bg-whatsapp/90" onClick={() => { if (data) useOrder.getState().show({ storeId: data.store.id, phone: data.store.whatsapp, slug, lines, fromCart: true, money }); }}>
                 <WhatsAppIcon className="h-4 w-4" />
                 Comprar por WhatsApp
               </Button>
