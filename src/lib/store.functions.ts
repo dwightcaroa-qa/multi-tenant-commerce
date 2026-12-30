@@ -17,8 +17,10 @@ export type DirectoryStore = {
   name: string;
   store_type: string;
   logo: string | null;
+  /** Respaldo cuando no hay logo: portada, primer producto o foto de un profesional. */
   coverImage: string | null;
   productCount: number;
+  socials: { instagram: string; tiktok: string; facebook: string };
 };
 
 export type FeaturedProduct = {
@@ -90,7 +92,7 @@ export const getStoreDirectory = createServerFn({ method: 'GET' })
     const demoRawProduct = demoStoreRow ? byStore.get(demoStoreRow.id)?.[0] : undefined;
 
     const rawPaths = [
-      ...storeRows.map(s => s.logo_path),
+      ...storeRows.flatMap(s => [s.logo_path, s.hero_path, s.portfolio_path]),
       ...storeRows.map(s => byStore.get(s.id)?.[0]?.image ?? ''),
       ...roundRobin.map(r => r.product.image),
       demoRawProduct?.image ?? '',
@@ -111,7 +113,7 @@ export const getStoreDirectory = createServerFn({ method: 'GET' })
     const stores: DirectoryStore[] = storeRows.map(s => {
       const list = byStore.get(s.id) ?? [];
       const first = list[0];
-      const cover = first ? resolveProductImage(first.image, first.id, s.slug) : '';
+      const cover = imageMap.get(s.hero_path) || (first ? resolveProductImage(first.image, first.id, s.slug) : '') || imageMap.get(s.portfolio_path) || '';
       return {
         id: s.id,
         slug: s.slug,
@@ -120,6 +122,7 @@ export const getStoreDirectory = createServerFn({ method: 'GET' })
         logo: (s.logo_path ? imageMap.get(s.logo_path) : null) ?? null,
         coverImage: cover || null,
         productCount: list.length,
+        socials: { instagram: s.instagram, tiktok: s.tiktok, facebook: s.facebook },
       };
     });
 

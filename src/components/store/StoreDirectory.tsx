@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, Package, Search, Store } from 'lucide-react';
 import { storeDirectoryQuery } from '@/lib/store.queries';
 import { storeTypeLabel } from '@/lib/modules';
 import { Input } from '@/components/ui/input';
+import { SocialLinks } from '@/components/store/SocialLinks';
 import { AccountLink } from '@/components/store/AccountLink';
 
 export function StoreDirectory({ embedded = false }: { embedded?: boolean }) {
@@ -78,17 +79,17 @@ export function StoreDirectory({ embedded = false }: { embedded?: boolean }) {
                   params={{ slug: s.slug }}
                   className="relative mb-3.5 block h-44 w-full overflow-hidden rounded-xl bg-brand-surface-low"
                 >
-                  {s.coverImage ? (
+                  {s.logo ? (
+                    <div className="flex h-full w-full items-center justify-center p-5">
+                      <img src={s.logo} alt={`Logo de ${s.name}`} loading="lazy" className="max-h-full max-w-full object-contain transition-transform duration-300 motion-safe:group-hover:scale-105" />
+                    </div>
+                  ) : s.coverImage ? (
                     <img
                       src={s.coverImage}
                       alt={s.name}
                       loading="lazy"
                       className={`h-full w-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105 ${s.store_type === 'ropa_nueva' ? 'object-top' : 'object-center'}`}
                     />
-                  ) : s.logo ? (
-                    <div className="flex h-full w-full items-center justify-center p-6">
-                      <img src={s.logo} alt={s.name} loading="lazy" className="max-h-full max-w-full object-contain" />
-                    </div>
                   ) : (
                     <div className="flex h-full w-full items-center justify-center">
                       <Store className="h-10 w-10 text-primary/60" />
@@ -99,12 +100,6 @@ export function StoreDirectory({ embedded = false }: { embedded?: boolean }) {
                     <span className="h-1.5 w-1.5 rounded-full bg-brand-lime" />
                     Abierta ahora
                   </span>
-
-                  {s.coverImage && s.logo && (
-                    <span className="absolute bottom-2.5 right-2.5 flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-border/50 bg-card p-1 shadow-sm">
-                      <img src={s.logo} alt={`Logo de ${s.name}`} className="h-full w-full object-contain" />
-                    </span>
-                  )}
                 </Link>
 
                 <div className="mb-1 flex items-center justify-between gap-2">
@@ -116,7 +111,9 @@ export function StoreDirectory({ embedded = false }: { embedded?: boolean }) {
                 </div>
 
                 <h3 className="break-words text-lg font-bold text-foreground">{s.name}</h3>
-                <p className="mt-0.5 mb-4 break-all font-mono text-xs text-muted-foreground">/tienda/{s.slug}</p>
+                <p className="mt-0.5 break-all font-mono text-xs text-muted-foreground">/tienda/{s.slug}</p>
+                <SocialLinks owner={s.name} links={s.socials} className="mt-3" />
+                <div className="h-4" />
               </div>
 
               <Link
